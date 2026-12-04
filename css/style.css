@@ -962,7 +962,7 @@ html {
     content: attr(data-title);
     position: absolute;
     top: 100%;
-    left: 85%;
+    left: 65%;
     transform: translateX(-50%);
     margin-top: 5px;
     display: block;
@@ -2588,66 +2588,200 @@ html {
     color: #004a99;
 }
 
-/* Кнопка "Наверх" */
-.scroll-top {
+/* Плавающая панель управления */
+.floating-controls {
     position: fixed;
-    bottom: 30px;
     right: 30px;
-    width: 50px;
-    height: 50px;
-    background-color: transparent;
-    color: var(--primary-color);
+    bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 52px;
+    height: 52px;
+    background-color: var(--white-color);
     border: 1px solid var(--primary-color);
-    border-radius: 50%;
-    cursor: pointer;
+    border-radius: 30px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    z-index: 9998;
+    transition: height var(--transition),
+                background-color var(--transition),
+                border-color var(--transition);
+}
+
+.floating-controls:has(.scroll-top.is-visible) {
+    height: 105px;
+}
+
+.floating-controls .theme-switcher,
+.floating-controls .scroll-top {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 50px;
+    height: 50px;
+    min-height: 50px;
+    flex-shrink: 0;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--primary-color);
     font-size: 24px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    z-index: 9998;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(20px);
-    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: none;
+    transition: color var(--transition),
+                opacity var(--transition),
+                visibility var(--transition),
+                transform var(--transition);
 }
 
-.scroll-top.is-visible {
+.floating-controls .theme-switcher:hover,
+.floating-controls .scroll-top:hover {
+    background-color: transparent;
+    color: #004a99;
+}
+
+/* Переключение темы */
+.floating-controls .theme-switcher__icon {
+    position: absolute;
+    font-size: 24px;
+    line-height: 1;
+    color: inherit;
+    pointer-events: none;
+    transform-origin: center;
+    transition: opacity 0.4s ease,
+                color var(--transition),
+                transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.floating-controls .theme-switcher__icon--moon {
+    display: block;
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+.floating-controls .theme-switcher__icon--sun {
+    display: block;
+    opacity: 0;
+    transform: rotate(-120deg) scale(0);
+}
+
+html[data-theme="dark"] .floating-controls .theme-switcher__icon--moon {
+    opacity: 0;
+    transform: rotate(120deg) scale(0);
+}
+
+html[data-theme="dark"] .floating-controls .theme-switcher__icon--sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+/* Разделитель между кнопками */
+.floating-controls__divider {
+    display: block;
+    width: 28px;
+    height: 1px;
+    min-height: 1px;
+    flex-shrink: 0;
+    margin: 1px 0;
+    background-color: var(--secondary-color);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition),
+                visibility var(--transition),
+                background-color var(--transition);
+}
+
+.floating-controls:has(.scroll-top.is-visible) .floating-controls__divider {
     opacity: 1;
     visibility: visible;
+}
+
+/* Кнопка "Наверх" */
+.floating-controls .scroll-top {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-10px);
+}
+
+.floating-controls .scroll-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
     transform: translateY(0);
 }
 
-.scroll-top:hover {
-    transform: translateY(-5px);
-    color: var(--white-color);
-    background-color: #004a99;
+.floating-controls .scroll-top i {
+    font-size: 32px;
+    line-height: 1;
+    color: inherit;
+    transform: translateY(0);
+    transition: color var(--transition),
+                transform var(--transition);
 }
 
-.scroll-top::after {
+.floating-controls .scroll-top:hover i {
+    transform: translateY(-5px);
+}
+
+.floating-controls .scroll-top:active i {
+    transform: translateY(-2px) scale(0.9);
+}
+
+.floating-controls .theme-switcher::after,
+.floating-controls .scroll-top::after {
     content: attr(data-title);
     position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    margin-bottom: 10px;
+    top: 50%;
+    right: calc(100% + 10px);
+    transform: translateY(-50%);
+    padding: 6px;
     background-color: var(--white-color);
     border: 1px solid var(--secondary-color);
-    color: var(--dark-blue-color);
-    padding: 6px;
     border-radius: 6px;
+    color: var(--dark-blue-color);
     font-family: var(--font-family-Roboto);
     font-size: 12px;
     font-weight: 400;
     white-space: nowrap;
-    z-index: 1000;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
     pointer-events: none;
+    z-index: 1000;
+    transition: opacity var(--transition),
+                visibility var(--transition);
 }
 
-.scroll-top:hover::after {
+.floating-controls .theme-switcher:hover::after,
+.floating-controls .scroll-top:hover::after,
+.floating-controls .theme-switcher:focus-visible::after,
+.floating-controls .scroll-top:focus-visible::after {
     opacity: 1;
     visibility: visible;
+}
+
+.floating-controls button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .floating-controls,
+    .floating-controls .theme-switcher,
+    .floating-controls .scroll-top,
+    .floating-controls .theme-switcher__icon,
+    .floating-controls .scroll-top i,
+    .floating-controls__divider,
+    .floating-controls .theme-switcher::after,
+    .floating-controls .scroll-top::after {
+        transition: none;
+    }
+
+    .floating-controls .scroll-top:hover i,
+    .floating-controls .scroll-top:active i {
+        transform: none;
+    }
 }

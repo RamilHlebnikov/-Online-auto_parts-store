@@ -18,6 +18,7 @@
     <!-- Подключенные файлы CSS -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/media.css">
+    <link rel="stylesheet" href="./css/theme.css">
 </head>
 <body>
     <div class="header__sticky">
@@ -1309,9 +1310,23 @@
         </div>
     </div>
 
-    <button class="scroll-top" id="scrollTopBtn" type="button" aria-label="Наверх" data-title="Наверх">
-        <i class='bx bx-up-arrow-alt'></i>
-    </button>
+    <!-- Плавающая панель управления -->
+    <div class="floating-controls">
+        
+        <!-- Переключатель светлой и тёмной темы -->
+        <button class="theme-switcher" id="themeSwitcher" type="button" aria-label="Тёмная тема" aria-pressed="false" data-title="Включить тёмную тему">
+            <i class="bx bx-moon theme-switcher__icon theme-switcher__icon--moon" aria-hidden="true"></i>
+            <i class="bx bx-sun theme-switcher__icon theme-switcher__icon--sun" aria-hidden="true"></i>
+        </button>
+
+        <!-- Разделитель кнопок -->
+        <span class="floating-controls__divider" aria-hidden="true"></span>
+
+        <!-- Кнопка прокрутки наверх -->
+        <button class="scroll-top" id="scrollTopBtn" type="button" aria-label="Наверх" data-title="Наверх">
+            <i class="bx bx-up-arrow-alt" aria-hidden="true"></i>
+        </button>
+    </div>
 
     <script src="./js/script.js"></script>
 </body>

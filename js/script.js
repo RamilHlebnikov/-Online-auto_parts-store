@@ -1782,4 +1782,46 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(typePlaceholder, 1000);
     }
 
+    // Переключение светлой и тёмной темы
+    const themeSwitcher = document.getElementById('themeSwitcher');
+    const themeRoot = document.documentElement;
+
+    // Применение выбранной темы
+    function applyTheme(theme) {
+        const isDark = theme === 'dark';
+
+        // Установка темы для всей страницы
+        themeRoot.setAttribute('data-theme', theme);
+
+        // Обновление состояния переключателя
+        if (themeSwitcher) {
+            themeSwitcher.setAttribute('aria-pressed', String(isDark));
+
+            // Изменение всплывающей подсказки
+            themeSwitcher.dataset.title = isDark
+                ? 'Включить светлую тему'
+                : 'Включить тёмную тему';
+        }
+    }
+
+    // Получение сохранённой темы
+    const savedTheme = localStorage.getItem('theme');
+
+    // Применение сохранённой темы при загрузке страницы
+    applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+    // Переключение темы при нажатии на кнопку
+    if (themeSwitcher) {
+        themeSwitcher.addEventListener('click', () => {
+            const currentTheme = themeRoot.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            // Применение новой темы
+            applyTheme(newTheme);
+
+            // Сохранение выбранной темы
+            localStorage.setItem('theme', newTheme);
+        });
+    }
+
 });
