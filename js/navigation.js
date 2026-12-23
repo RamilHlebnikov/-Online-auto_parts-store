@@ -20,10 +20,7 @@
         '(min-width: 320px) and (max-width: 480px)'
     );
 
-    // Настройки свайпов
-
-    const swipeDistance = 60;
-    const edgeDistance = 30;
+    // Минимальное расстояние свайпа внутри навигации
     const dragDistance = 8;
 
     // Восстановление сохранённой темы
@@ -56,7 +53,7 @@
         let originalElements = [];
         let navigationLinks = [];
 
-        let screenGesture = null;
+        
         let navigationGesture = null;
         let loading = false;
         let initialized = false;
@@ -578,189 +575,11 @@
         }
 
         // ======================================
-        // СВАЙП ПО ВСЕЙ ОБЛАСТИ ЭКРАНА
-        // ======================================
-
-        function isExcludedElement(element) {
-
-            if (!(element instanceof Element)) return true;
-
-            if (element.closest(`
-                input,
-                textarea,
-                select,
-                button,
-                [contenteditable="true"],
-                .navigation-bottom,
-                .side-menu,
-                .side-menu-overlay,
-                .floating-controls,
-                .header__catalog-dropdown,
-                .banner,
-                .services,
-                .swiper,
-                .slider,
-                .modal__city,
-                .modal__callback,
-                .cookie__notifications,
-                [data-no-swipe]
-            `)) {
-                return true;
-            }
-
-            let parent = element;
-
-            while (parent && parent !== document.body) {
-
-                const styles = getComputedStyle(parent);
-
-                if (
-                    ['auto', 'scroll'].includes(styles.overflowX) &&
-                    parent.scrollWidth > parent.clientWidth + 1
-                ) {
-                    return true;
-                }
-
-                parent = parent.parentElement;
-            }
-
-            return false;
-        }
-
-        // Начало касания экрана
-
-        document.addEventListener('touchstart', (event) => {
-
-            screenGesture = null;
-
-            if (!initialized) return;
-            if (!mobileMedia.matches) return;
-            if (isNavigationBlocked()) return;
-            if (event.touches.length !== 1) return;
-            if (isExcludedElement(event.target)) return;
-
-            const touch = event.touches[0];
-
-            // Оставляем края экрана для бокового меню
-            // и системных жестов телефона
-
-            if (
-                touch.clientX < edgeDistance ||
-                touch.clientX > window.innerWidth - edgeDistance
-            ) {
-                return;
-            }
-
-            const activeIndex = getActiveIndex();
-
-            if (activeIndex === -1) return;
-
-            screenGesture = {
-                startX: touch.clientX,
-                startY: touch.clientY,
-                startTime: Date.now(),
-                activeIndex: activeIndex,
-                horizontal: false
-            };
-
-        }, { passive: true });
-
-        // Перемещение пальца по экрану
-
-        document.addEventListener('touchmove', (event) => {
-
-            if (!screenGesture) return;
-
-            if (
-                event.touches.length !== 1 ||
-                isNavigationBlocked()
-            ) {
-                screenGesture = null;
-                return;
-            }
-
-            const touch = event.touches[0];
-
-            const dx = touch.clientX - screenGesture.startX;
-
-            const dy = touch.clientY - screenGesture.startY;
-
-            if (!screenGesture.horizontal) {
-
-                if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) {
-                    return;
-                }
-
-                // Сохраняем вертикальную прокрутку
-
-                if (Math.abs(dy) >= Math.abs(dx)) {
-
-                    screenGesture = null;
-                    return;
-                }
-
-                screenGesture.horizontal = true;
-            }
-
-            if (event.cancelable) {
-                event.preventDefault();
-            }
-
-        }, { passive: false });
-
-        // Завершение свайпа по экрану
-
-        document.addEventListener('touchend', (event) => {
-
-            const gesture = screenGesture;
-
-            screenGesture = null;
-
-            if (!gesture) return;
-            if (!mobileMedia.matches) return;
-            if (isNavigationBlocked()) return;
-            if (!event.changedTouches.length) return;
-
-            const touch = event.changedTouches[0];
-
-            const dx = touch.clientX - gesture.startX;
-
-            const dy = touch.clientY - gesture.startY;
-
-            const duration = Date.now() - gesture.startTime;
-
-            if (Math.abs(dx) < swipeDistance) return;
-
-            if (Math.abs(dx) < Math.abs(dy) * 1.5) return;
-
-            if (duration > 800) return;
-
-            const direction = dx < 0 ? 1 : -1;
-
-            const nextIndex = gesture.activeIndex + direction;
-
-            if (event.cancelable) {
-                event.preventDefault();
-            }
-
-            navigateTo(nextIndex);
-
-        }, { passive: false });
-
-        // Отмена касания
-
-        document.addEventListener('touchcancel', () => {
-
-            screenGesture = null;
-        });
-
-        // ======================================
         // ОБНОВЛЕНИЕ НАВИГАЦИИ
         // ======================================
 
         async function updateNavigation() {
-
-            screenGesture = null;
+            
             navigationGesture = null;
 
             clearPreview();
