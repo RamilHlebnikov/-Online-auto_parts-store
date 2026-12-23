@@ -24,7 +24,6 @@
 
 /* Объявление переменной root для свойств */
 :root {
-    
     --dark-blue-color: #0F2438;
 
     --dark-blue-alt-color: #0A1A2C;
@@ -295,32 +294,9 @@ html {
     color: var(--discount-color);
 }
 
-/* Кнопка "Еще" (скрыта по умолчанию) */
-.top__bar--more-btn {
+/* Кнопка бокового меню скрыта */
+.top__bar--menu-btn {
     display: none;
-    background: none;
-    border: none;
-    color: var(--white-color);
-    font-family: var(--font-family-Roboto);
-    font-size: 12px;
-    font-weight: 400;
-    cursor: pointer;
-    align-items: center;
-    gap: 4px;
-    padding: 0;
-    white-space: nowrap;
-    transition: opacity var(--transition);
-}
-
-.top__bar--more-btn:hover {
-    opacity: 0.8;
-}
-
-.top__bar-more--icon {
-    width: 6px;
-    height: 6px;
-    flex-shrink: 0;
-    margin-top: 0;
 }
 
 /* Шапка */

@@ -1,3 +1,7 @@
+/* ======================================
+   1. ПЕРЕМЕННЫЕ ТЁМНОЙ ТЕМЫ
+====================================== */
+
 html[data-theme="dark"] {
     --bg-body: #1B202C;
     --bg-header: #1B202C;
@@ -5,16 +9,18 @@ html[data-theme="dark"] {
     --bg-input: #374359;
     --bg-footer: #151923;
     --bg-top-bar: #151923;
+
     --text-main: #F0F3F8;
     --text-secondary: #B6BFCE;
     --text-muted: #8C98AC;
+
     --primary: var(--primary-color);
-    --primary-hover: #004a99;
+    --primary-hover: #004A99;
     --discount: #FFB800;
+
     --border-color: #414D62;
     --border-light: #526078;
-    --bg-icon: #374359;
-    --bg-icon-hover: #465570;
+
     --shadow-card: 0 4px 15px rgba(0, 0, 0, 0.15);
     --shadow-header: 0 2px 10px rgba(0, 0, 0, 0.25);
 
@@ -22,10 +28,20 @@ html[data-theme="dark"] {
     background-color: var(--bg-body);
 }
 
+
+/* ======================================
+   2. ОБЩИЕ НАСТРОЙКИ
+====================================== */
+
 html[data-theme="dark"] body {
     background-color: var(--bg-body);
     color: var(--text-main);
 }
+
+
+/* ======================================
+   3. ВЕРХНИЙ БАР
+====================================== */
 
 html[data-theme="dark"] .top__bar {
     background-color: var(--bg-top-bar);
@@ -36,6 +52,11 @@ html[data-theme="dark"] .top__bar--link-active {
     color: var(--discount);
 }
 
+
+/* ======================================
+   4. ОСНОВНАЯ ШАПКА
+====================================== */
+
 html[data-theme="dark"] .header__sticky {
     background-color: var(--bg-header);
     box-shadow: var(--shadow-header);
@@ -45,12 +66,12 @@ html[data-theme="dark"] .header {
     box-shadow: var(--shadow-header);
 }
 
-html[data-theme="dark"] .header__logo--title,
-html[data-theme="dark"] .header__logo--subtitle {
-    color: var(--text-main);
-}
+/* Логотип и информация */
 
-html[data-theme="dark"] .header__info--text {
+html[data-theme="dark"] .header__logo--title,
+html[data-theme="dark"] .header__logo--subtitle,
+html[data-theme="dark"] .header__info--text,
+html[data-theme="dark"] .header__phone {
     color: var(--text-main);
 }
 
@@ -58,21 +79,21 @@ html[data-theme="dark"] .header__info--icon {
     color: var(--white-color);
 }
 
-html[data-theme="dark"] .header__phone {
-    color: var(--text-main);
-}
-
-html[data-theme="dark"] .header__phone:hover {
-    color: var(--primary-hover);
-}
+/* Контактная информация */
 
 html[data-theme="dark"] .header__callback {
     color: var(--text-secondary);
 }
 
+html[data-theme="dark"] .header__phone:hover,
 html[data-theme="dark"] .header__callback:hover {
     color: var(--primary-hover);
 }
+
+
+/* ======================================
+   5. КАТАЛОГ ТОВАРОВ
+====================================== */
 
 html[data-theme="dark"] .header__catalog--btn {
     background-color: var(--primary);
@@ -97,6 +118,11 @@ html[data-theme="dark"] .header__catalog-link:hover {
     background-color: var(--bg-input);
     color: var(--primary-hover);
 }
+
+
+/* ======================================
+   6. ПОИСК
+====================================== */
 
 html[data-theme="dark"] .header__search {
     background-color: var(--bg-input);
@@ -127,6 +153,11 @@ html[data-theme="dark"] .header__search--btn:hover {
     background-color: var(--primary-hover);
 }
 
+
+/* ======================================
+   7. ПРОФИЛЬ, ИЗБРАННОЕ И КОРЗИНА
+====================================== */
+
 html[data-theme="dark"] .header__action {
     color: var(--text-main);
 }
@@ -145,17 +176,26 @@ html[data-theme="dark"] .header__action:hover .header__action--empty {
     color: var(--primary-hover);
 }
 
+/* Синхронное изменение цвета текста и иконок */
+
 html[data-theme="dark"] .header__action,
-html[data-theme="dark"] .header__action *,
-html[data-theme="dark"] .header__action--icon {
-    transition: color var(--transition),
-                fill var(--transition),
-                stroke var(--transition);
+html[data-theme="dark"] .header__action * {
+    transition:
+        color var(--transition),
+        fill var(--transition),
+        stroke var(--transition);
 }
+
+/* Разделители */
 
 html[data-theme="dark"] .header__action:not(:last-child)::after {
     border-left-color: var(--border-color);
 }
+
+
+/* ======================================
+   8. ОСНОВНОЙ БАННЕР
+====================================== */
 
 html[data-theme="dark"] .banner__btn {
     background-color: var(--primary);
@@ -166,6 +206,8 @@ html[data-theme="dark"] .banner__btn:hover {
     background-color: var(--primary-hover);
 }
 
+/* Стрелки слайдера */
+
 html[data-theme="dark"] .banner__arrow {
     background-color: var(--bg-input);
     color: var(--white-color);
@@ -175,6 +217,11 @@ html[data-theme="dark"] .banner__arrow {
 html[data-theme="dark"] .banner__arrow:hover {
     background-color: var(--primary-hover);
 }
+
+
+/* ======================================
+   9. ПРОМОКАРТОЧКИ
+====================================== */
 
 html[data-theme="dark"] .banner__promo--card {
     background-color: var(--bg-card);
@@ -195,6 +242,8 @@ html[data-theme="dark"] .banner__promo--brand {
     color: var(--text-secondary);
 }
 
+/* Стоимость товара */
+
 html[data-theme="dark"] .banner__promo--price--current {
     color: var(--discount);
 }
@@ -202,6 +251,8 @@ html[data-theme="dark"] .banner__promo--price--current {
 html[data-theme="dark"] .banner__promo--price--old {
     color: var(--text-muted);
 }
+
+/* Кнопка добавления в корзину */
 
 html[data-theme="dark"] .banner__promo--btn {
     background-color: var(--primary);
@@ -211,6 +262,11 @@ html[data-theme="dark"] .banner__promo--btn {
 html[data-theme="dark"] .banner__promo--btn:hover {
     background-color: var(--primary-hover);
 }
+
+
+/* ======================================
+   10. УСЛУГИ
+====================================== */
 
 html[data-theme="dark"] .services__card {
     background-color: var(--bg-card);
@@ -240,6 +296,8 @@ html[data-theme="dark"] .services__btn:hover {
     background-color: var(--primary-hover);
 }
 
+/* Стрелки слайдера */
+
 html[data-theme="dark"] .services__arrow {
     background-color: var(--bg-input);
     color: var(--white-color);
@@ -255,6 +313,11 @@ html[data-theme="dark"] .services__arrow:disabled {
     opacity: 0.4;
 }
 
+
+/* ======================================
+   11. ФИЛЬТРЫ ТОВАРОВ
+====================================== */
+
 html[data-theme="dark"] .products__filter-btn {
     background-color: transparent;
     border-color: var(--white-color);
@@ -267,6 +330,8 @@ html[data-theme="dark"] .products__filter-btn:hover {
     color: var(--white-color);
 }
 
+/* Активный фильтр */
+
 html[data-theme="dark"] .products__filter-btn--active {
     background-color: var(--primary);
     border-color: var(--primary);
@@ -278,6 +343,11 @@ html[data-theme="dark"] .products__filter-btn--active:hover {
     border-color: var(--white-color);
     color: var(--white-color);
 }
+
+
+/* ======================================
+   12. КАРТОЧКИ ТОВАРОВ
+====================================== */
 
 html[data-theme="dark"] .products__card {
     background-color: var(--bg-card);
@@ -293,10 +363,14 @@ html[data-theme="dark"] .products__title {
     color: var(--text-main);
 }
 
+/* Скидка */
+
 html[data-theme="dark"] .products__badge {
     background-color: var(--discount);
     color: var(--dark-blue-color);
 }
+
+/* Рейтинг и отзывы */
 
 html[data-theme="dark"] .products__rating--text {
     color: var(--text-secondary);
@@ -310,6 +384,8 @@ html[data-theme="dark"] .products__rating--link:hover {
     color: var(--primary-hover);
 }
 
+/* Стоимость товара */
+
 html[data-theme="dark"] .products__price-label {
     color: var(--text-secondary);
 }
@@ -322,6 +398,8 @@ html[data-theme="dark"] .products__price-old {
     color: var(--text-muted);
 }
 
+/* Добавление товара в корзину */
+
 html[data-theme="dark"] .products__btn-buy {
     background-color: var(--primary);
     color: var(--white-color);
@@ -330,6 +408,8 @@ html[data-theme="dark"] .products__btn-buy {
 html[data-theme="dark"] .products__btn-buy:hover {
     background-color: var(--primary-hover);
 }
+
+/* Сравнение и избранное */
 
 html[data-theme="dark"] .products__btn-icon {
     background-color: transparent;
@@ -340,6 +420,8 @@ html[data-theme="dark"] .products__btn-icon:hover {
     background-color: transparent;
     color: var(--primary-hover);
 }
+
+/* Кнопка Показать ещё */
 
 html[data-theme="dark"] .products__more-btn {
     background-color: transparent;
@@ -353,14 +435,23 @@ html[data-theme="dark"] .products__more-btn:hover {
     color: var(--white-color);
 }
 
+
+/* ======================================
+   13. ПОДВАЛ САЙТА
+====================================== */
+
 html[data-theme="dark"] .footer {
     background-color: var(--bg-footer);
     color: var(--text-main);
 }
 
-html[data-theme="dark"] .footer__title {
+html[data-theme="dark"] .footer__title,
+html[data-theme="dark"] .footer__callback,
+html[data-theme="dark"] .footer__subscribe-text {
     color: var(--text-secondary);
 }
+
+/* Ссылки и контактная информация */
 
 html[data-theme="dark"] .footer__link,
 html[data-theme="dark"] .footer__phone,
@@ -377,10 +468,7 @@ html[data-theme="dark"] .footer__callback-link:hover {
     color: var(--primary-hover);
 }
 
-html[data-theme="dark"] .footer__callback,
-html[data-theme="dark"] .footer__subscribe-text {
-    color: var(--text-secondary);
-}
+/* Подписка на рассылку */
 
 html[data-theme="dark"] .footer__subscribe-input {
     background-color: var(--bg-input);
@@ -392,16 +480,13 @@ html[data-theme="dark"] .footer__subscribe-input::placeholder {
     color: var(--text-secondary);
 }
 
-html[data-theme="dark"] .footer__subscribe-input:hover:not(:focus) {
+html[data-theme="dark"] .footer__subscribe-input:hover:not(:focus),
+html[data-theme="dark"] .footer__subscribe-form:has(.footer__subscribe-btn:hover) .footer__subscribe-input:not(:focus) {
     border-color: var(--border-light);
 }
 
 html[data-theme="dark"] .footer__subscribe-input:focus {
     border-color: var(--primary);
-}
-
-html[data-theme="dark"] .footer__subscribe-form:has(.footer__subscribe-btn:hover) .footer__subscribe-input:not(:focus) {
-    border-color: var(--border-light);
 }
 
 html[data-theme="dark"] .footer__subscribe-btn {
@@ -413,6 +498,8 @@ html[data-theme="dark"] .footer__subscribe-btn:hover {
     background-color: var(--primary-hover);
 }
 
+/* Социальные сети */
+
 html[data-theme="dark"] .footer__social-link {
     color: var(--white-color);
 }
@@ -422,9 +509,16 @@ html[data-theme="dark"] .footer__social-link:hover svg {
     color: var(--primary-hover);
 }
 
+/* Авторские права */
+
 html[data-theme="dark"] .footer__copyright {
     color: var(--text-muted);
 }
+
+
+/* ======================================
+   14. МОДАЛЬНЫЕ ОКНА
+====================================== */
 
 html[data-theme="dark"] .modal__city,
 html[data-theme="dark"] .modal__callback {
@@ -437,10 +531,17 @@ html[data-theme="dark"] .modal__callback--title {
     color: var(--text-main);
 }
 
+/* Кнопки закрытия */
+
 html[data-theme="dark"] .modal__city--close,
 html[data-theme="dark"] .modal__callback--close {
     color: var(--white-color);
 }
+
+
+/* ======================================
+   15. ВЫБОР ГОРОДА
+====================================== */
 
 html[data-theme="dark"] .modal__city--input {
     background-color: var(--bg-input);
@@ -459,6 +560,8 @@ html[data-theme="dark"] .modal__city--search:focus-within {
     border-color: var(--primary);
 }
 
+/* Список городов */
+
 html[data-theme="dark"] .modal__city--link {
     color: var(--text-main);
 }
@@ -470,6 +573,8 @@ html[data-theme="dark"] .modal__city--link-active {
 html[data-theme="dark"] .modal__city--link:hover {
     color: var(--primary-hover);
 }
+
+/* Полоса прокрутки */
 
 html[data-theme="dark"] .modal__city--list::-webkit-scrollbar-track {
     background-color: var(--bg-input);
@@ -483,6 +588,83 @@ html[data-theme="dark"] .modal__city--list::-webkit-scrollbar-thumb:hover {
     background-color: var(--text-muted);
 }
 
+
+/* ======================================
+   16. ЗАКАЗ ОБРАТНОГО ЗВОНКА
+====================================== */
+
+html[data-theme="dark"] .modal__callback--fieldset {
+    background-color: var(--bg-input);
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] .modal__callback--fieldset:hover {
+    border-color: var(--border-light);
+}
+
+html[data-theme="dark"] .modal__callback--fieldset:focus-within {
+    border-color: var(--primary);
+}
+
+/* Названия полей */
+
+html[data-theme="dark"] .modal__callback--legend {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .modal__callback--fieldset:hover .modal__callback--legend {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .modal__callback--fieldset:focus-within .modal__callback--legend {
+    color: var(--primary);
+}
+
+/* Поля ввода */
+
+html[data-theme="dark"] .modal__callback--input {
+    background-color: transparent;
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .modal__callback--input::placeholder {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .modal__callback--code {
+    color: var(--text-main);
+}
+
+/* Кнопка отправки */
+
+html[data-theme="dark"] .modal__callback--submit {
+    background-color: var(--primary);
+    color: var(--white-color);
+}
+
+html[data-theme="dark"] .modal__callback--submit:hover {
+    background-color: var(--primary-hover);
+}
+
+/* Согласие на обработку данных */
+
+html[data-theme="dark"] .modal__callback--agreement {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .modal__callback--agreement a {
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .modal__callback--agreement a:hover {
+    color: var(--primary-hover);
+}
+
+
+/* ======================================
+   17. УВЕДОМЛЕНИЕ COOKIE
+====================================== */
+
 html[data-theme="dark"] .cookie__notifications {
     background-color: var(--bg-card);
     border-color: var(--border-color);
@@ -493,21 +675,19 @@ html[data-theme="dark"] .cookie__text {
     color: var(--text-main);
 }
 
-html[data-theme="dark"] .cookie__link {
-    color: var(--primary);
-}
+/* Ссылки и настройки */
 
-html[data-theme="dark"] .cookie__link:hover {
-    color: var(--primary-hover);
-}
-
+html[data-theme="dark"] .cookie__link,
 html[data-theme="dark"] .cookie__settings--toggle {
     color: var(--primary);
 }
 
+html[data-theme="dark"] .cookie__link:hover,
 html[data-theme="dark"] .cookie__settings--toggle:hover {
     color: var(--primary-hover);
 }
+
+/* Параметры Cookie */
 
 html[data-theme="dark"] .cookie__preferences {
     border-top-color: var(--border-color);
@@ -530,6 +710,8 @@ html[data-theme="dark"] .cookie__checkbox {
     accent-color: var(--primary);
 }
 
+/* Принять и сохранить */
+
 html[data-theme="dark"] .cookie__accept,
 html[data-theme="dark"] .cookie__save {
     background-color: var(--primary);
@@ -543,6 +725,8 @@ html[data-theme="dark"] .cookie__save:hover {
     border-color: var(--primary-hover);
 }
 
+/* Отклонить все */
+
 html[data-theme="dark"] .cookie__decline {
     background-color: transparent;
     border-color: transparent;
@@ -555,73 +739,28 @@ html[data-theme="dark"] .cookie__decline:hover {
     color: var(--primary-hover);
 }
 
-html[data-theme="dark"] .modal__callback--fieldset {
-    background-color: var(--bg-input);
-    border-color: var(--border-color);
-}
 
-html[data-theme="dark"] .modal__callback--fieldset:hover {
-    border-color: var(--border-light);
-}
+/* ======================================
+   18. ИКОНКИ BOXICONS
+====================================== */
 
-html[data-theme="dark"] .modal__callback--fieldset:focus-within {
-    border-color: var(--primary);
-}
-
-html[data-theme="dark"] .modal__callback--legend {
-    color: var(--text-secondary);
-}
-
-html[data-theme="dark"] .modal__callback--fieldset:hover .modal__callback--legend {
-    color: var(--text-main);
-}
-
-html[data-theme="dark"] .modal__callback--fieldset:focus-within .modal__callback--legend {
-    color: var(--primary);
-}
-
-html[data-theme="dark"] .modal__callback--input {
-    background-color: transparent;
-    color: var(--text-main);
-}
-
-html[data-theme="dark"] .modal__callback--input::placeholder {
-    color: var(--text-secondary);
-}
-
-html[data-theme="dark"] .modal__callback--code {
-    color: var(--text-main);
-}
-
-html[data-theme="dark"] .modal__callback--submit {
-    background-color: var(--primary);
+html[data-theme="dark"] i.bx:not(
+    .header__max i,
+    .cookie__icon,
+    .floating-controls i
+) {
     color: var(--white-color);
 }
 
-html[data-theme="dark"] .modal__callback--submit:hover {
-    background-color: var(--primary-hover);
-}
 
-html[data-theme="dark"] .modal__callback--agreement {
-    color: var(--text-secondary);
-}
+/* ======================================
+   19. SVG-ИКОНКИ
+====================================== */
 
-html[data-theme="dark"] .modal__callback--agreement a {
-    color: var(--primary);
-}
-
-html[data-theme="dark"] .modal__callback--agreement a:hover {
-    color: var(--primary-hover);
-}
-
-html[data-theme="dark"] i.bx:not(.header__max i, .cookie__icon, .floating-controls i) {
-    color: var(--white-color);
-}
+/* Основной цвет иконок */
 
 html[data-theme="dark"] :is(
     .city__selector,
-    .top__bar--nav,
-    .top__bar--more-btn,
     .header__info,
     .header__catalog--btn,
     .header__search--btn,
@@ -638,30 +777,10 @@ html[data-theme="dark"] :is(
     color: var(--white-color);
 }
 
-html[data-theme="dark"] :is(
-    .city__selector,
-    .top__bar--nav,
-    .top__bar--more-btn,
-    .header__info,
-    .header__catalog--btn,
-    .header__search--btn,
-    .header__action,
-    .banner__arrow,
-    .banner__promo--btn,
-    .services__arrow,
-    .products__btn-buy,
-    .products__btn-icon,
-    .footer__social-link,
-    .modal__city--close,
-    .modal__callback--close
-) :is(svg[fill], svg [fill]):not([fill="none"], [fill^="url("]) {
-    fill: var(--white-color);
-}
+/* Заливка SVG-иконок */
 
 html[data-theme="dark"] :is(
     .city__selector,
-    .top__bar--nav,
-    .top__bar--more-btn,
     .header__info,
     .header__catalog--btn,
     .header__search--btn,
@@ -674,9 +793,37 @@ html[data-theme="dark"] :is(
     .footer__social-link,
     .modal__city--close,
     .modal__callback--close
-) :is(svg[stroke], svg [stroke]):not([stroke="none"], [stroke^="url("]) {
+) :is(svg[fill], svg [fill]):not(
+    [fill="none"],
+    [fill^="url("]
+) {
+    fill: var(--white-color);
+}
+
+/* Обводка SVG-иконок */
+
+html[data-theme="dark"] :is(
+    .city__selector,
+    .header__info,
+    .header__catalog--btn,
+    .header__search--btn,
+    .header__action,
+    .banner__arrow,
+    .banner__promo--btn,
+    .services__arrow,
+    .products__btn-buy,
+    .products__btn-icon,
+    .footer__social-link,
+    .modal__city--close,
+    .modal__callback--close
+) :is(svg[stroke], svg [stroke]):not(
+    [stroke="none"],
+    [stroke^="url("]
+) {
     stroke: var(--white-color);
 }
+
+/* Изменение цвета иконок при наведении */
 
 html[data-theme="dark"] :is(
     .header__action,
@@ -690,7 +837,10 @@ html[data-theme="dark"] :is(
     .header__action,
     .products__btn-icon,
     .footer__social-link
-):hover :is(svg[fill], svg [fill]):not([fill="none"], [fill^="url("]) {
+):hover :is(svg[fill], svg [fill]):not(
+    [fill="none"],
+    [fill^="url("]
+) {
     fill: var(--primary-hover);
 }
 
@@ -698,15 +848,27 @@ html[data-theme="dark"] :is(
     .header__action,
     .products__btn-icon,
     .footer__social-link
-):hover :is(svg[stroke], svg [stroke]):not([stroke="none"], [stroke^="url("]) {
+):hover :is(svg[stroke], svg [stroke]):not(
+    [stroke="none"],
+    [stroke^="url("]
+) {
     stroke: var(--primary-hover);
 }
+
+
+/* ======================================
+   20. ПЛАВАЮЩАЯ ПАНЕЛЬ УПРАВЛЕНИЯ
+====================================== */
+
+/* Основной контейнер */
 
 html[data-theme="dark"] .floating-controls {
     background-color: var(--bg-card);
     border-color: var(--white-color);
     box-shadow: var(--shadow-card);
 }
+
+/* Переключатель темы и кнопка наверх */
 
 html[data-theme="dark"] .floating-controls .theme-switcher,
 html[data-theme="dark"] .floating-controls .scroll-top {
@@ -717,10 +879,14 @@ html[data-theme="dark"] .floating-controls .scroll-top {
     box-shadow: none;
 }
 
+/* Иконки солнца, луны и стрелки */
+
 html[data-theme="dark"] .floating-controls .theme-switcher i,
 html[data-theme="dark"] .floating-controls .scroll-top i {
     color: inherit;
 }
+
+/* Наведение на кнопки */
 
 html[data-theme="dark"] .floating-controls .theme-switcher:hover,
 html[data-theme="dark"] .floating-controls .scroll-top:hover {
@@ -728,9 +894,16 @@ html[data-theme="dark"] .floating-controls .scroll-top:hover {
     color: var(--primary-hover);
 }
 
+/* Разделитель между кнопками */
+
 html[data-theme="dark"] .floating-controls__divider {
     background-color: var(--border-light);
 }
+
+
+/* ======================================
+   21. ВСПЛЫВАЮЩИЕ ПОДСКАЗКИ
+====================================== */
 
 html[data-theme="dark"] .top__bar--link::after,
 html[data-theme="dark"] .header__max::after,
@@ -749,6 +922,11 @@ html[data-theme="dark"] .floating-controls .scroll-top::after {
     border-color: var(--border-light);
     color: var(--text-main);
 }
+
+
+/* ======================================
+   22. ДОСТУПНОСТЬ
+====================================== */
 
 html[data-theme="dark"] button:focus-visible,
 html[data-theme="dark"] a:focus-visible {

@@ -1009,143 +1009,158 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    // Мобильное меню "Еще"
-    const moreBtn = document.querySelector('.top__bar--more-btn');
-    const rightMenu = document.querySelector('.top__bar--right');
-    const navMenu = document.querySelector('.top__bar--nav');
-    const topBarLeft = document.querySelector('.top__bar--left');
+    // Боковое меню
+    {
+        const menuToggle = document.getElementById('sideMenuToggle');
+        const navMenu = document.querySelector('.top__bar--nav');
+        const rightMenu = document.querySelector('.top__bar--right');
 
-    if (moreBtn && rightMenu && navMenu && topBarLeft) {
+        const mobileMedia = window.matchMedia('(max-width: 480px)');
 
-        const originalParent = navMenu.parentNode;
-        const originalNextSibling = navMenu.nextSibling;
+        if (menuToggle && navMenu && rightMenu) {
 
-        const mobileMedia = window.matchMedia(
-            '(min-width: 320px) and (max-width: 480px)'
-        );
+            // Создание затемнения
+            const overlay = document.createElement('div');
+            overlay.className = 'side-menu-overlay';
+            overlay.id = 'sideMenuOverlay';
 
+            // Создание боковой панели
+            const sideMenu = document.createElement('aside');
+            sideMenu.className = 'side-menu';
+            sideMenu.id = 'sideMenu';
+            sideMenu.setAttribute('aria-hidden', 'true');
+            sideMenu.inert = true;
 
-        // Открытие мобильного меню
-        const openMenu = () => {
+            // Контейнер ссылок
+            const menuContent = document.createElement('div');
+            menuContent.className = 'side-menu__content';
+            menuContent.id = 'sideMenuContent';
 
-            rightMenu.classList.add('top__bar--right-active');
+            sideMenu.appendChild(menuContent);
 
-            moreBtn.setAttribute('aria-expanded', 'true');
-        };
+            document.body.append(overlay, sideMenu);
 
+            // Запоминаем исходное расположение ссылок
+            const navPlaceholder = document.createComment('nav');
+            const rightPlaceholder = document.createComment('right');
 
-        // Закрытие мобильного меню
-        const closeMenu = () => {
+            navMenu.parentNode.insertBefore(navPlaceholder, navMenu);
+            rightMenu.parentNode.insertBefore(rightPlaceholder, rightMenu);
 
-            rightMenu.classList.remove('top__bar--right-active');
+            let isOpen = false;
+            let previousOverflow = '';
 
-            moreBtn.setAttribute('aria-expanded', 'false');
-        };
+            // Перемещение ссылок в панель
+            const moveLinksIntoMenu = () => {
+                menuContent.appendChild(navMenu);
+                menuContent.appendChild(rightMenu);
+            };
 
+            // Возвращение ссылок на исходные места
+            const restoreLinks = () => {
+                navPlaceholder.parentNode.insertBefore(
+                    navMenu,
+                    navPlaceholder.nextSibling
+                );
 
-        // Перемещение навигации в зависимости от ширины экрана
-        const updateMenuPosition = () => {
+                rightPlaceholder.parentNode.insertBefore(
+                    rightMenu,
+                    rightPlaceholder.nextSibling
+                );
+            };
 
-            if (mobileMedia.matches) {
+            // Открытие меню
+            const openMenu = () => {
 
-                if (navMenu.parentNode !== rightMenu) {
+                if (!mobileMedia.matches || isOpen) return;
 
-                    rightMenu.appendChild(navMenu);
+                isOpen = true;
+
+                previousOverflow = document.body.style.overflow;
+
+                moveLinksIntoMenu();
+
+                sideMenu.inert = false;
+
+                sideMenu.classList.add('is-active');
+                overlay.classList.add('is-active');
+
+                sideMenu.setAttribute('aria-hidden', 'false');
+
+                menuToggle.setAttribute('aria-expanded', 'true');
+
+                document.body.style.overflow = 'hidden';
+                document.body.classList.add('side-menu-open');
+            };
+
+            // Закрытие меню
+            const closeMenu = () => {
+
+                if (!isOpen) return;
+
+                isOpen = false;
+
+                sideMenu.classList.remove('is-active');
+                overlay.classList.remove('is-active');
+
+                sideMenu.setAttribute('aria-hidden', 'true');
+                sideMenu.inert = true;
+
+                menuToggle.setAttribute('aria-expanded', 'false');
+
+                document.body.style.overflow = previousOverflow;
+                document.body.classList.remove('side-menu-open');
+
+                restoreLinks();
+            };
+
+            // Кнопка открытия
+            menuToggle.addEventListener('click', (e) => {
+
+                e.preventDefault();
+
+                if (isOpen) {
+                    closeMenu();
+                } else {
+                    openMenu();
                 }
+            });
 
+            // Закрытие по затемнению
+            overlay.addEventListener('click', closeMenu);
+
+            // Закрытие после перехода по ссылке
+            sideMenu.addEventListener('click', (e) => {
+
+                if (e.target.closest('a')) {
+                    closeMenu();
+                }
+            });
+
+            // Закрытие клавишей Escape
+            document.addEventListener('keydown', (e) => {
+
+                if (e.key === 'Escape' && isOpen) {
+                    closeMenu();
+                    menuToggle.focus({ preventScroll: true });
+                }
+            });
+
+            // Обработка изменения ширины экрана
+            const handleResize = () => {
+
+                if (!mobileMedia.matches && isOpen) {
+                    closeMenu();
+                }
+            };
+
+            if (mobileMedia.addEventListener) {
+                mobileMedia.addEventListener('change', handleResize);
             } else {
-
-                closeMenu();
-
-                if (navMenu.parentNode !== originalParent) {
-
-                    if (originalNextSibling) {
-
-                        originalParent.insertBefore(
-                            navMenu,
-                            originalNextSibling
-                        );
-
-                    } else {
-
-                        originalParent.appendChild(navMenu);
-                    }
-                }
+                mobileMedia.addListener(handleResize);
             }
-        };
-
-
-        // Первоначальная настройка положения меню
-        moreBtn.setAttribute('aria-expanded', 'false');
-
-        updateMenuPosition();
-
-
-        // Отслеживание изменения ширины экрана
-        if (mobileMedia.addEventListener) {
-
-            mobileMedia.addEventListener(
-                'change',
-                updateMenuPosition
-            );
-
-        } else {
-
-            mobileMedia.addListener(updateMenuPosition);
         }
-
-
-        // Открытие и закрытие меню по кнопке
-        moreBtn.addEventListener('click', (e) => {
-
-            e.stopPropagation();
-
-            if (
-                rightMenu.classList.contains('top__bar--right-active')
-            ) {
-
-                closeMenu();
-
-            } else {
-
-                openMenu();
-            }
-        });
-
-
-        // Закрытие после выбора ссылки
-        rightMenu.addEventListener('click', (e) => {
-
-            if (e.target.closest('a')) {
-
-                closeMenu();
-            }
-        });
-
-
-        // Закрытие при клике вне меню
-        document.addEventListener('click', (e) => {
-
-            if (
-                !rightMenu.contains(e.target) &&
-                !moreBtn.contains(e.target)
-            ) {
-
-                closeMenu();
-            }
-        });
-
-
-        // Закрытие клавишей Escape
-        document.addEventListener('keydown', (e) => {
-
-            if (e.key === 'Escape') {
-
-                closeMenu();
-            }
-        });
     }
-
 
     // Слайдер баннера
     const bannerSlider = document.querySelector('.banner__slider');
@@ -1739,47 +1754,100 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInputMain = document.querySelector('.header__search--input');
 
     if (searchInputMain) {
-        const phrases = [
-            "Поиск по наименованию или артикулу"
-        ];
 
-        let phraseIndex = 0;
+        const mobileMedia = window.matchMedia(
+            '(min-width: 320px) and (max-width: 480px)'
+        );
+
+        const desktopPhrase = 'Поиск по наименованию или артикулу';
+        const mobilePhrase = 'Поиск по наименованию...';
+
+        let currentPhrase = '';
         let charIndex = 0;
         let isDeleting = false;
+        let placeholderTimer = null;
+
         const typeSpeed = 100;
         const deleteSpeed = 50;
         const delayBeforeDelete = 2000;
         const delayBeforeType = 500;
 
+        // Получение текста в зависимости от ширины экрана
+        function getPlaceholderPhrase() {
+            return mobileMedia.matches
+                ? mobilePhrase
+                : desktopPhrase;
+        }
+
+        // Анимация печати
         function typePlaceholder() {
-            const currentPhrase = phrases[phraseIndex];
+
+            if (searchInputMain.value !== '') {
+                placeholderTimer = setTimeout(typePlaceholder, 300);
+                return;
+            }
 
             if (isDeleting) {
-                searchInputMain.setAttribute('placeholder', currentPhrase.substring(0, charIndex - 1));
+
                 charIndex--;
+
+                searchInputMain.setAttribute(
+                    'placeholder',
+                    currentPhrase.substring(0, charIndex)
+                );
 
                 if (charIndex === 0) {
                     isDeleting = false;
-                    phraseIndex = (phraseIndex + 1) % phrases.length;
-                    setTimeout(typePlaceholder, delayBeforeType);
+                    placeholderTimer = setTimeout(typePlaceholder, delayBeforeType);
                     return;
                 }
+
             } else {
-                searchInputMain.setAttribute('placeholder', currentPhrase.substring(0, charIndex + 1));
+
                 charIndex++;
+
+                searchInputMain.setAttribute(
+                    'placeholder',
+                    currentPhrase.substring(0, charIndex)
+                );
 
                 if (charIndex === currentPhrase.length) {
                     isDeleting = true;
-                    setTimeout(typePlaceholder, delayBeforeDelete);
+                    placeholderTimer = setTimeout(typePlaceholder, delayBeforeDelete);
                     return;
                 }
             }
 
-            const speed = isDeleting ? deleteSpeed : typeSpeed;
-            setTimeout(typePlaceholder, speed);
+            placeholderTimer = setTimeout(
+                typePlaceholder,
+                isDeleting ? deleteSpeed : typeSpeed
+            );
         }
 
-        setTimeout(typePlaceholder, 1000);
+        // Запуск анимации
+        function startPlaceholder() {
+
+            clearTimeout(placeholderTimer);
+
+            currentPhrase = getPlaceholderPhrase();
+
+            charIndex = 0;
+            isDeleting = false;
+
+            searchInputMain.setAttribute('placeholder', '');
+
+            placeholderTimer = setTimeout(typePlaceholder, 1000);
+        }
+
+        // Первоначальный запуск
+        startPlaceholder();
+
+        // Обновление при изменении ширины экрана
+        if (mobileMedia.addEventListener) {
+            mobileMedia.addEventListener('change', startPlaceholder);
+        } else {
+            mobileMedia.addListener(startPlaceholder);
+        }
     }
 
     // Переключение светлой и тёмной темы
@@ -1825,3 +1893,240 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 });
+
+;(() => {
+
+    function initDrawerSwipe() {
+
+        const button = document.getElementById('sideMenuToggle');
+        const body = document.body;
+
+        const mobile = window.matchMedia(
+            '(min-width: 320px) and (max-width: 480px)'
+        );
+
+        if (!button) return;
+
+        // Получение текущего цвета фона сайта
+        function syncSurface() {
+
+            const elements = [
+                body,
+                document.documentElement,
+                document.querySelector('.header__sticky')
+            ];
+
+            for (const element of elements) {
+
+                if (!element) continue;
+
+                const color = getComputedStyle(element).backgroundColor;
+
+                if (
+                    color !== 'rgba(0, 0, 0, 0)' &&
+                    color !== 'transparent'
+                ) {
+
+                    body.style.setProperty(
+                        '--drawer-surface',
+                        color
+                    );
+
+                    return;
+                }
+            }
+
+            body.style.removeProperty('--drawer-surface');
+        }
+
+        // Получение фона при открытии меню
+        button.addEventListener('click', syncSurface, true);
+
+        // Обновление фона после изменения темы
+        body.addEventListener('transitionend', (event) => {
+
+            if (
+                event.propertyName === 'background-color' &&
+                body.classList.contains('side-menu-open')
+            ) {
+                syncSurface();
+            }
+        });
+
+        let gesture = null;
+
+        // Проверка состояния меню
+        const isOpen = () => {
+            return body.classList.contains('side-menu-open');
+        };
+
+        // Завершение свайпа
+        function finish(cancelled) {
+
+            const g = gesture;
+
+            gesture = null;
+
+            if (!g || !g.dragging) return;
+
+            const stayOpen = cancelled
+                ? g.open
+                : g.shift >= g.width / 2;
+
+            body.classList.remove('drawer-dragging');
+
+            body.style.removeProperty('--drawer-shift');
+            body.style.removeProperty('--drawer-opacity');
+
+            if (mobile.matches && stayOpen !== isOpen()) {
+                button.click();
+            }
+        }
+
+        // Начало касания экрана
+        document.addEventListener('touchstart', (event) => {
+
+            if (event.touches.length !== 1) {
+                return finish(true);
+            }
+
+            if (!mobile.matches) return;
+
+            const touch = event.touches[0];
+            const open = isOpen();
+
+            // Открытие от правого края экрана
+            if (
+                !open &&
+                touch.clientX < window.innerWidth - 28
+            ) {
+                return;
+            }
+
+            // Закрытие свайпом вправо
+            if (
+                open &&
+                !event.target.closest(
+                    '#sideMenu, .side-menu-overlay'
+                )
+            ) {
+                return;
+            }
+
+            gesture = {
+                x: touch.clientX,
+                y: touch.clientY,
+                open: open,
+                dragging: false
+            };
+
+        }, { passive: true });
+
+        // Перемещение пальца по экрану
+        document.addEventListener('touchmove', (event) => {
+
+            const g = gesture;
+
+            if (!g) return;
+
+            const touch = event.touches[0];
+
+            const dx = touch.clientX - g.x;
+            const dy = touch.clientY - g.y;
+
+            if (!g.dragging) {
+
+                // Игнорирование случайных касаний
+                if (
+                    Math.max(
+                        Math.abs(dx),
+                        Math.abs(dy)
+                    ) < 8
+                ) {
+                    return;
+                }
+
+                // Сохраняем вертикальную прокрутку
+                if (
+                    Math.abs(dy) >= Math.abs(dx) ||
+                    (g.open ? dx < 0 : dx > 0)
+                ) {
+                    gesture = null;
+                    return;
+                }
+
+                // Открытие меню
+                if (!g.open) {
+                    button.click();
+                }
+
+                const menu = document.getElementById('sideMenu');
+
+                if (!menu || !isOpen()) {
+                    gesture = null;
+                    return;
+                }
+
+                g.width = menu.offsetWidth;
+                g.dragging = true;
+
+                body.classList.add('drawer-dragging');
+            }
+
+            if (event.cancelable) {
+                event.preventDefault();
+            }
+
+            // Расчёт положения панели
+            g.shift = Math.min(
+                g.width,
+                Math.max(
+                    0,
+                    (g.open ? g.width : 0) - dx
+                )
+            );
+
+            // Перемещение меню вместе с пальцем
+            body.style.setProperty(
+                '--drawer-shift',
+                g.shift + 'px'
+            );
+
+            // Плавное изменение затемнения
+            body.style.setProperty(
+                '--drawer-opacity',
+                String(g.shift / g.width)
+            );
+
+        }, { passive: false });
+
+        // Завершение касания
+        document.addEventListener('touchend', () => {
+            finish(false);
+        });
+
+        // Отмена касания
+        document.addEventListener('touchcancel', () => {
+            finish(true);
+        });
+
+        // Изменение размера экрана
+        window.addEventListener('resize', () => {
+            finish(true);
+        });
+    }
+
+    // Инициализация после загрузки страницы
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            initDrawerSwipe
+        );
+
+    } else {
+
+        initDrawerSwipe();
+    }
+
+})();
