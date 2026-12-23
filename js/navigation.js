@@ -1,21 +1,15 @@
-// ======================================
-// НИЖНЯЯ МОБИЛЬНАЯ НАВИГАЦИЯ
-// ======================================
-
+// Нижняя навигация
 ;(() => {
 
     const scriptUrl = document.currentScript.src;
 
     // Корневая директория сайта
-
     const siteRoot = new URL('../', scriptUrl);
 
     // Адрес главной страницы
-
     const homePage = new URL('index.html', siteRoot);
 
     // Мобильная ширина экрана
-
     const mobileMedia = window.matchMedia(
         '(min-width: 320px) and (max-width: 480px)'
     );
@@ -24,7 +18,6 @@
     const dragDistance = 8;
 
     // Восстановление сохранённой темы
-
     try {
 
         const savedTheme = localStorage.getItem('theme');
@@ -39,10 +32,7 @@
         console.warn('Не удалось получить сохранённую тему.');
     }
 
-    // ======================================
-    // ИНИЦИАЛИЗАЦИЯ НАВИГАЦИИ
-    // ======================================
-
+    // Инициализация навигации
     async function initNavigation() {
 
         let headerActions = document.getElementById('headerActions');
@@ -60,7 +50,6 @@
         let suppressClickUntil = 0;
 
         // Сохранение первоначального положения
-
         if (headerActions) {
 
             placeholder = document.createComment(
@@ -70,10 +59,7 @@
             headerActions.before(placeholder);
         }
 
-        // ======================================
-        // ЗАГРУЗКА НАВИГАЦИИ С ГЛАВНОЙ СТРАНИЦЫ
-        // ======================================
-
+        // Загрузка навигации с главной страницы
         async function loadNavigation() {
 
             if (headerActions) return true;
@@ -110,7 +96,6 @@
                 headerActions = document.importNode(actions, true);
 
                 // Исправление относительных путей
-
                 headerActions.querySelectorAll('a[href]').forEach((link) => {
 
                     const href = link.getAttribute('href');
@@ -131,10 +116,7 @@
             }
         }
 
-        // ======================================
-        // ПОДГОТОВКА ССЫЛОК
-        // ======================================
-
+        // Подготовка ссылок
         function prepareNavigation() {
 
             const homeLink = headerActions.querySelector(
@@ -163,13 +145,11 @@
             }
 
             // Сохранение исходного порядка
-
             originalElements = Array.from(
                 headerActions.children
             );
 
             // Порядок мобильной навигации
-
             navigationLinks = [
                 {
                     element: homeLink,
@@ -190,7 +170,6 @@
             ];
 
             // Сохранение исходных атрибутов
-
             navigationLinks.forEach((item) => {
 
                 item.target = item.element.getAttribute('target');
@@ -203,10 +182,7 @@
             return true;
         }
 
-        // ======================================
-        // ОПРЕДЕЛЕНИЕ АКТИВНОЙ СТРАНИЦЫ
-        // ======================================
-
+        // Опредение активной страницы
         function normalizePath(path) {
 
             return path.replace(/\/index\.html$/, '/');
@@ -248,10 +224,7 @@
             });
         }
 
-        // ======================================
-        // МОБИЛЬНАЯ НАВИГАЦИЯ
-        // ======================================
-
+        // Мобильная навигация
         function showMobileNavigation() {
 
             headerActions.classList.add('navigation-bottom');
@@ -281,7 +254,6 @@
         }
 
         // Восстановление атрибутов
-
         function restoreAttribute(element, attribute, value) {
 
             if (value === null) {
@@ -295,7 +267,6 @@
         }
 
         // Возвращение навигации на десктоп
-
         function restoreDesktopNavigation() {
 
             if (!headerActions) return;
@@ -342,10 +313,7 @@
             });
         }
 
-        // ======================================
-        // ПЕРЕХОД МЕЖДУ СТРАНИЦАМИ
-        // ======================================
-
+        // Переход между страницами
         function navigateTo(index) {
 
             if (index < 0 || index >= navigationLinks.length) {
@@ -360,7 +328,6 @@
         }
 
         // Проверка открытых меню
-
         function isNavigationBlocked() {
 
             return (
@@ -376,10 +343,7 @@
             );
         }
 
-        // ======================================
-        // СВАЙП ПО НИЖНЕЙ НАВИГАЦИИ
-        // ======================================
-
+        // Свайп по нижней навигации
         function getLinkIndexByPosition(clientX) {
 
             let nearestIndex = -1;
@@ -404,7 +368,6 @@
         }
 
         // Подсветка иконки под пальцем
-
         function previewLink(index) {
 
             headerActions.classList.add('is-dragging');
@@ -419,7 +382,6 @@
         }
 
         // Сброс предварительной подсветки
-
         function clearPreview() {
 
             if (!headerActions) return;
@@ -435,7 +397,6 @@
         function bindNavigationGestures() {
 
             // Начало касания панели
-
             headerActions.addEventListener('touchstart', (event) => {
 
                 navigationGesture = null;
@@ -455,7 +416,6 @@
             }, { passive: true });
 
             // Перемещение пальца по иконкам
-
             headerActions.addEventListener('touchmove', (event) => {
 
                 if (!navigationGesture) return;
@@ -506,7 +466,6 @@
             }, { passive: false });
 
             // Отпускание пальца
-
             headerActions.addEventListener('touchend', (event) => {
 
                 const gesture = navigationGesture;
@@ -532,7 +491,6 @@
                 const rect = headerActions.getBoundingClientRect();
 
                 // Отмена перехода при выходе далеко за пределы панели
-
                 if (
                     touch.clientY < rect.top - 30 ||
                     touch.clientY > rect.bottom + 30
@@ -549,7 +507,6 @@
             }, { passive: false });
 
             // Отмена касания
-
             headerActions.addEventListener('touchcancel', () => {
 
                 navigationGesture = null;
@@ -558,7 +515,6 @@
             });
 
             // Защита от двойного перехода после свайпа
-
             headerActions.addEventListener('click', (event) => {
 
                 if (!mobileMedia.matches) return;
@@ -574,12 +530,9 @@
             }, true);
         }
 
-        // ======================================
-        // ОБНОВЛЕНИЕ НАВИГАЦИИ
-        // ======================================
-
+        // Обновление навигации
         async function updateNavigation() {
-            
+
             navigationGesture = null;
 
             clearPreview();
@@ -616,11 +569,9 @@
         }
 
         // Первоначальная загрузка
-
         await updateNavigation();
 
         // Изменение ширины экрана
-
         if (mobileMedia.addEventListener) {
 
             mobileMedia.addEventListener(
@@ -635,7 +586,6 @@
     }
 
     // Запуск после загрузки HTML
-
     if (document.readyState === 'loading') {
 
         document.addEventListener(
