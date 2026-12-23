@@ -1,11 +1,38 @@
-/* Медиазапрос для мобильных (от 320px до 480px) */
+/* =========================================
+   АДАПТИВНАЯ ВЕРСИЯ AVT-ZAP
+   320px – 480px
+========================================= */
+
 @media (min-width: 320px) and (max-width: 480px) {
 
     * {
         box-sizing: border-box;
     }
 
-    /* Общие настройки */
+    /* ======================================
+       1. ОБЩИЕ НАСТРОЙКИ
+    ====================================== */
+
+    html,
+    body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
+
+        --drawer-width: 83vw;
+        --drawer-shift: 0px;
+        --drawer-time: 280ms;
+
+        --navigation-height: 64px;
+        --navigation-offset: 15px;
+        --navigation-bottom: max(15px, env(safe-area-inset-bottom));
+    }
+
     .header__sticky {
         position: sticky;
         top: 0;
@@ -22,11 +49,13 @@
     .header__sticky .container {
         width: 100%;
         max-width: 100%;
-        padding-left: 15px;
-        padding-right: 15px;
+        padding: 0 15px;
     }
 
-    /* Верхний бар */
+    /* ======================================
+       2. ВЕРХНИЙ БАР
+    ====================================== */
+
     .top__bar {
         position: relative;
         z-index: 1000;
@@ -39,6 +68,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        width: 100%;
         gap: 8px;
     }
 
@@ -50,6 +80,7 @@
         gap: 0;
     }
 
+    /* Выбор города */
     .city__selector {
         display: flex;
         align-items: center;
@@ -68,15 +99,14 @@
     }
 
     /* Скрытие десктопной навигации */
-    .top__bar--left .top__bar--nav {
-        display: none;
-    }
 
+    .top__bar--left .top__bar--nav,
     .top__bar--right {
         display: none;
     }
 
     /* Кнопка бокового меню */
+
     .top__bar--menu-btn {
         display: flex;
         align-items: center;
@@ -84,8 +114,7 @@
         width: 24px;
         height: 24px;
         padding: 0;
-        margin-left: auto;
-        margin-right: 0;
+        margin: 0;
         flex-shrink: 0;
         border: none;
         background: transparent;
@@ -99,21 +128,18 @@
         width: 24px;
         height: 24px;
         flex-shrink: 0;
-        transform: translateX(7px);
-    }
-
-    .top__bar--menu-btn:focus-visible {
-        outline: 2px solid var(--primary-color);
-        outline-offset: 3px;
+        transform: translateX(4px);
     }
 
     /* Плавное изменение прозрачности */
+
     .city__selector,
     .top__bar--menu-btn {
         transition: opacity var(--transition);
     }
 
     /* Наведение и нажатие */
+
     .city__selector:hover,
     .city__selector:active,
     .city__selector:focus-visible,
@@ -122,25 +148,31 @@
     .top__bar--menu-btn:focus-visible {
         opacity: 0.8;
     }
-    
-    /* Настройки ширины и скорости открытия */
-    body {
-        --drawer-width: 83vw;
-        --drawer-shift: 0px;
-        --drawer-time: 280ms;
+
+    .top__bar--menu-btn:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 3px;
     }
+
+    /* ======================================
+       3. БОКОВОЕ МЕНЮ
+    ====================================== */
+
+    /* Открытое состояние меню */
 
     body.side-menu-open {
         --drawer-shift: var(--drawer-width);
     }
 
     /* Блокировка прокрутки страницы */
+
     body.side-menu-open,
     html:has(body.side-menu-open) {
         overflow: hidden;
     }
 
     /* Анимация перемещения страницы */
+
     body > :where(
         .header__sticky,
         main,
@@ -152,6 +184,7 @@
     }
 
     /* Смещение страницы влево */
+
     body.side-menu-open > :where(
         .header__sticky,
         main,
@@ -171,6 +204,7 @@
     }
 
     /* Общие настройки панели и затемнения */
+
     .side-menu-overlay,
     #sideMenu {
         position: fixed;
@@ -180,6 +214,7 @@
     }
 
     /* Затемнение страницы */
+
     .side-menu-overlay {
         z-index: 10000;
         background: rgba(0, 0, 0, 0.4);
@@ -191,8 +226,8 @@
     }
 
     /* Основная панель бокового меню */
+
     #sideMenu {
-        position: fixed;
         top: 0;
         right: 0;
         bottom: 0;
@@ -200,6 +235,7 @@
 
         width: var(--drawer-width);
         max-width: none;
+
         height: 100vh;
         height: 100dvh;
 
@@ -208,7 +244,7 @@
         padding-bottom: max(15px, env(safe-area-inset-bottom));
         padding-left: 15px;
 
-        background-color: var(--bg-top-bar, var(--dark-blue-color));
+        background-color: var(--dark-blue-color);
         color: var(--white-color);
 
         z-index: 10001;
@@ -223,7 +259,8 @@
             visibility 0s var(--drawer-time);
     }
 
-    /* Открытое состояние меню */
+    /* Открытие бокового меню */
+
     .side-menu-overlay.is-active,
     #sideMenu.is-active {
         visibility: visible;
@@ -235,12 +272,14 @@
         opacity: var(--drawer-opacity, 1);
     }
 
-    /* Перемещение меню пальцем */
+    /* Перемещение бокового меню пальцем */
+
     body.drawer-dragging {
         --drawer-time: 0s;
     }
 
     /* Основное содержимое меню */
+
     #sideMenu .side-menu__content {
         width: 100%;
         height: 100%;
@@ -251,6 +290,7 @@
     }
 
     /* Навигация */
+
     #sideMenu .top__bar--nav,
     #sideMenu .top__bar--right,
     #sideMenu .top__bar--list,
@@ -266,12 +306,14 @@
     }
 
     /* Отключение всплывающих подсказок */
+
     #sideMenu a::before,
     #sideMenu a::after {
         display: none;
     }
 
-    /* Все ссылки бокового меню */
+    /* Ссылки бокового меню */
+
     #sideMenu a {
         display: flex;
         align-items: center;
@@ -289,6 +331,7 @@
     }
 
     /* Ссылки Информация и Сотрудничество */
+
     #sideMenu .top__bar-nav--link {
         display: flex;
         align-items: center;
@@ -297,6 +340,7 @@
     }
 
     /* Стрелочки возле ссылок */
+
     #sideMenu .top__bar-nav--icon {
         display: block;
         width: 10px;
@@ -311,6 +355,7 @@
     }
 
     /* Наведение и нажатие на ссылки */
+
     #sideMenu a:hover,
     #sideMenu a:active,
     #sideMenu a:focus-visible {
@@ -318,15 +363,10 @@
         opacity: 0.8;
     }
 
-    /* Уменьшение анимации */
-    @media (prefers-reduced-motion: reduce) {
+    /* ======================================
+       4. ОСНОВНАЯ ШАПКА
+    ====================================== */
 
-        body {
-            --drawer-time: 0s;
-        }
-    }
-
-    /* Шапка */
     .header {
         width: 100%;
         padding-top: 16px;
@@ -340,7 +380,10 @@
         gap: 8px;
     }
 
-    /* Логотип */
+    /* ======================================
+       5. ЛОГОТИП
+    ====================================== */
+
     .header__logo {
         display: flex;
         align-items: center;
@@ -374,13 +417,18 @@
         line-height: 1.2;
     }
 
-    /* Время работы и адрес */
+    /* ======================================
+       6. ВРЕМЯ РАБОТЫ И АДРЕС
+    ====================================== */
 
     .header__info {
         display: none;
     }
 
-    /* Контакты */
+    /* ======================================
+       7. КОНТАКТЫ
+    ====================================== */
+
     .header__contacts {
         display: flex;
         flex-direction: column;
@@ -410,6 +458,7 @@
     }
 
     /* Кнопка MAX */
+
     .header__max {
         display: flex;
         align-items: center;
@@ -428,7 +477,10 @@
         flex-shrink: 0;
     }
 
-    /* Нижняя часть шапки */
+    /* ======================================
+       8. НИЖНЯЯ ЧАСТЬ ШАПКИ
+    ====================================== */
+
     .header__bottom {
         margin-top: 15px;
         padding-bottom: 10px;
@@ -443,7 +495,10 @@
         min-width: 0;
     }
 
-    /* Кнопка каталога */
+    /* ======================================
+       9. КНОПКА КАТАЛОГА
+    ====================================== */
+
     .header__catalog-wrap {
         position: relative;
         width: 34px;
@@ -507,7 +562,10 @@
         z-index: 1050;
     }
 
-    /* Поиск */
+    /* ======================================
+       10. ПОИСК
+    ====================================== */
+
     .header__search {
         display: flex;
         width: 100%;
@@ -564,19 +622,30 @@
         background-size: contain;
     }
 
-    /* Профиль, избранное и корзина */
-    .header__actions {
+    /* ======================================
+       11. ДЕЙСТВИЯ ПОЛЬЗОВАТЕЛЯ
+    ====================================== */
+
+    /* Скрытие действий пользователя внутри шапки */
+
+    .header .header__actions {
         display: none;
     }
 
-    /* Доступность */
+    /* ======================================
+       12. ДОСТУПНОСТЬ
+    ====================================== */
+
     .header__catalog--btn:focus-visible,
     .header__search--btn:focus-visible {
         outline: 2px solid var(--primary-color);
         outline-offset: 3px;
     }
 
-    /* Защита от переполнения */
+    /* ======================================
+       13. ЗАЩИТА ОТ ПЕРЕПОЛНЕНИЯ
+    ====================================== */
+
     .header__sticky,
     .top__bar,
     .header,
@@ -587,37 +656,19 @@
         max-width: 100%;
     }
 
-    .header__bottom--wrapper {
-        width: 100%;
-        grid-template-columns: 34px minmax(0, 1fr);
-        column-gap: 20px;
-    }
+    /* ======================================
+       14. ПЛАВАЮЩАЯ ПАНЕЛЬ УПРАВЛЕНИЯ
+    ====================================== */
 
-    .header__search {
-        min-width: 0;
-        width: 100%;
-    }
-
-    .header__search--input {
-        min-width: 0;
-        width: 100%;
-        padding-left: 8px;
-        padding-right: 8px;
-        font-size: 12px;
-    }
-
-    html,
-    body {
-        width: 100%;
-        max-width: 100%;
-        overflow-x: clip;
-    }
+    /* Основной контейнер */
 
     body > .floating-controls {
         right: 15px;
         bottom: max(15px, env(safe-area-inset-bottom));
+
         width: 46px;
         height: 46px;
+
         border-radius: 30px;
 
         transition:
@@ -628,11 +679,13 @@
     }
 
     /* Контейнер при появлении кнопки наверх */
+
     .floating-controls:has(.scroll-top.is-visible) {
         height: 93px;
     }
 
     /* Переключатель темы и кнопка наверх */
+
     .floating-controls .theme-switcher,
     .floating-controls .scroll-top {
         width: 44px;
@@ -645,11 +698,13 @@
     }
 
     /* Иконки солнца и луны */
+
     .floating-controls .theme-switcher__icon {
         font-size: 22px;
     }
 
     /* Разделитель между кнопками */
+
     .floating-controls__divider {
         width: 24px;
         height: 1px;
@@ -658,16 +713,19 @@
     }
 
     /* Иконка стрелки наверх */
+
     .floating-controls .scroll-top i {
         font-size: 28px;
     }
 
     /* Нажатие на кнопку наверх */
+
     .floating-controls .scroll-top:active i {
         transform: translateY(-2px) scale(0.9);
     }
 
     /* Отключение подсказок на сенсорных устройствах */
+
     @media (hover: none) {
 
         .floating-controls .theme-switcher::after,
@@ -681,15 +739,320 @@
         }
     }
 
-    /* Уменьшение анимации */
+    /* ======================================
+       15. НИЖНЯЯ НАВИГАЦИЯ
+    ====================================== */
+
+    /* Основной контейнер */
+
+    #headerActions.navigation-bottom {
+        position: fixed;
+        right: var(--navigation-offset);
+        bottom: var(--navigation-bottom);
+        left: var(--navigation-offset);
+
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: center;
+
+        width: auto;
+        height: var(--navigation-height);
+
+        padding: 0 10px;
+        margin: 0;
+        gap: 0;
+
+        background-color: var(--bg-card, var(--white-color));
+        border: none;
+        border-radius: 35px;
+
+        box-sizing: border-box;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
+        z-index: 9997;
+
+        touch-action: pan-y pinch-zoom;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+
+        transition:
+            background-color var(--transition),
+            translate var(--drawer-time) ease;
+    }
+
+    /* Кнопки нижней навигации */
+
+    #headerActions.navigation-bottom .header__action {
+        position: relative;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+
+        padding: 0;
+        margin: 0;
+        gap: 0;
+
+        background: transparent;
+        border: none;
+
+        color: var(--text-main, var(--dark-blue-color));
+        text-decoration: none;
+
+        cursor: pointer;
+        isolation: isolate;
+        touch-action: pan-y pinch-zoom;
+
+        -webkit-tap-highlight-color: transparent;
+
+        transition: color var(--transition);
+    }
+
+    /* Скрытие надписей */
+
+    #headerActions.navigation-bottom .header__action--text,
+    #headerActions.navigation-bottom .header__action-cart-info,
+    #headerActions.navigation-bottom .header__action--empty {
+        display: none;
+    }
+
+    /* Скрытие разделителей */
+
+    #headerActions.navigation-bottom .header__action::after {
+        display: none;
+        content: none;
+    }
+
+    /* ======================================
+       АКТИВНАЯ ПОДЛОЖКА
+    ====================================== */
+
+    #headerActions.navigation-bottom .header__action::before {
+        content: "";
+
+        position: absolute;
+        top: 50%;
+        left: 50%;
+
+        display: block;
+
+        width: 48px;
+        height: 44px;
+
+        padding: 0;
+        margin: 0;
+
+        background-color: var(--primary-color);
+        border: none;
+        border-radius: 15px;
+
+        opacity: 0;
+        visibility: visible;
+        pointer-events: none;
+
+        transform: translate(-50%, -50%) scale(0.7);
+
+        z-index: -1;
+
+        transition:
+            opacity 0.25s ease,
+            transform 0.3s ease;
+    }
+
+    /* Подложка активной страницы */
+
+    #headerActions.navigation-bottom .header__action[aria-current="page"]::before {
+        opacity: 0.12;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Цвет активной иконки */
+
+    #headerActions.navigation-bottom .header__action[aria-current="page"] {
+        color: var(--primary-color);
+    }
+
+    /* ======================================
+       ОРИГИНАЛЬНЫЕ SVG-ИКОНКИ ИЗ FIGMA
+    ====================================== */
+
+    /* Избранное, корзина и профиль */
+
+    #headerActions.navigation-bottom .header__action--icon {
+        display: block;
+
+        width: 28px;
+        height: 28px;
+
+        flex-shrink: 0;
+
+        color: inherit;
+        pointer-events: none;
+
+        transform: none;
+
+        transition: color var(--transition);
+    }
+
+    /* Главная */
+
+    #headerActions.navigation-bottom .header__action--home .header__action--icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    /* Наследование цвета SVG */
+
+    #headerActions.navigation-bottom .header__action--icon path[fill]:not([fill="none"]) {
+        fill: currentColor;
+    }
+
+    /* Оригинальная обводка корзины */
+
+    #headerActions.navigation-bottom .header__action--cart .header__action--icon path[stroke]:not([stroke="none"]) {
+        stroke: var(--bg-card, var(--white-color));
+        stroke-width: 0.3;
+    }
+
+    /* Нажатие на иконку */
+
+    #headerActions.navigation-bottom .header__action:active {
+        color: var(--primary-color);
+    }
+
+    /* Наведение курсора */
+
+    @media (hover: hover) {
+
+        #headerActions.navigation-bottom .header__action:hover {
+            color: var(--primary-color);
+        }
+    }
+
+    /* ======================================
+       16. УПРАВЛЕНИЕ НАВИГАЦИЕЙ СВАЙПАМИ
+    ====================================== */
+
+    /* Скрытие предыдущей активной подложки */
+
+    #headerActions.navigation-bottom.is-dragging
+    .header__action[aria-current="page"]::before {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.7);
+    }
+
+    /* Возвращение исходного цвета иконки */
+
+    #headerActions.navigation-bottom.is-dragging
+    .header__action[aria-current="page"] {
+        color: var(--text-main, var(--dark-blue-color));
+    }
+
+    /* Цвет выбранной пальцем иконки */
+
+    #headerActions.navigation-bottom.is-dragging
+    .header__action.is-preview {
+        color: var(--primary-color);
+    }
+
+    /* Активная подложка при свайпе */
+
+    #headerActions.navigation-bottom.is-dragging
+    .header__action.is-preview::before {
+        opacity: 0.12;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Сохранение размера и положения иконок */
+
+    #headerActions.navigation-bottom .header__action:hover .header__action--icon,
+    #headerActions.navigation-bottom .header__action:active .header__action--icon,
+    #headerActions.navigation-bottom .header__action:focus-visible .header__action--icon,
+    #headerActions.navigation-bottom .header__action.is-preview .header__action--icon {
+        transform: none;
+    }
+
+    /* ======================================
+       17. ВЗАИМОДЕЙСТВИЕ С БОКОВЫМ МЕНЮ
+    ====================================== */
+
+    body.side-menu-open #headerActions.navigation-bottom,
+    body.drawer-dragging #headerActions.navigation-bottom {
+        translate: calc(-1 * var(--drawer-shift)) 0;
+    }
+
+    /* ======================================
+       18. РАСПОЛОЖЕНИЕ ПЛАВАЮЩЕЙ ПАНЕЛИ
+    ====================================== */
+
+    /* Переключатель темы и кнопка наверх */
+
+    body:has(.navigation-bottom) > .floating-controls {
+        bottom: calc(
+            var(--navigation-height) +
+            var(--navigation-bottom) +
+            15px
+        );
+    }
+
+    /* Нижний отступ страницы */
+
+    body:has(.navigation-bottom) {
+        padding-bottom: calc(
+            var(--navigation-height) +
+            var(--navigation-bottom) +
+            15px
+        );
+    }
+
+    /* ======================================
+       19. ДОСТУПНОСТЬ НИЖНЕЙ НАВИГАЦИИ
+    ====================================== */
+
+    #headerActions.navigation-bottom .header__action:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -5px;
+        border-radius: 30px;
+    }
+
+    /* ======================================
+       20. УМЕНЬШЕНИЕ АНИМАЦИИ
+    ====================================== */
+
     @media (prefers-reduced-motion: reduce) {
 
-        body > .floating-controls {
+        body {
+            --drawer-time: 0s;
+        }
+
+        body > .floating-controls,
+        #headerActions.navigation-bottom,
+        #headerActions.navigation-bottom .header__action,
+        #headerActions.navigation-bottom .header__action--icon,
+        #headerActions.navigation-bottom .header__action::before {
             transition: none;
         }
 
         .floating-controls .scroll-top:active i {
             transform: none;
         }
+    }
+}
+
+
+/* ======================================
+   СКРЫТИЕ БОКОВОГО МЕНЮ НА ДЕСКТОПЕ
+====================================== */
+
+@media not all and (min-width: 320px) and (max-width: 480px) {
+
+    #sideMenu,
+    .side-menu-overlay {
+        display: none;
     }
 }

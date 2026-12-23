@@ -1986,6 +1986,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Начало касания экрана
         document.addEventListener('touchstart', (event) => {
 
+            // Исключение нижней навигации из жестов бокового меню
+            if (event.target.closest('.navigation-bottom')) {
+                return;
+            }
+
             if (event.touches.length !== 1) {
                 return finish(true);
             }
