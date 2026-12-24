@@ -1163,365 +1163,195 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Слайдер баннера
-    const bannerSlider = document.querySelector('.banner__slider');
+    (() => {
+        function initBanner() {
+            const slider = document.querySelector('.banner__slider');
+            const track = slider?.querySelector('.banner__slides');
+            if (!track || track.dataset.bannerReady) return;
 
-    if (bannerSlider) {
+            const slides = [...track.querySelectorAll('.banner__slide')];
+            const dots = [...slider.querySelectorAll('.banner__dot')];
+            const count = slides.length;
+            if (count < 2) return;
 
-        const bannerTrack = bannerSlider.querySelector('.banner__slides');
-        const bannerSlides = Array.from(
-            bannerTrack.querySelectorAll('.banner__slide')
-        );
+            track.dataset.bannerReady = 'true';
+            track.style.transition = 'none';
+            const delay = 4000;
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+            const center = count > 2 ? 1 : 0;
+            const wrap = n => (n + count) % count;
+            const position = n => 'translate3d(' + (-100 * n) + '%,0,0)';
+            let index = Math.max(0, slides.findIndex(s => s.classList.contains('banner__slide--active')));
+            let timer, drag, motion;
 
-        const bannerPrevBtn = bannerSlider.querySelector('.banner__arrow--left');
-        const bannerNextBtn = bannerSlider.querySelector('.banner__arrow--right');
-        const bannerDots = bannerSlider.querySelectorAll('.banner__dot');
-
-        // Настройки слайдера
-        const AUTOPLAY_DELAY = 3000;
-        const SWIPE_THRESHOLD = 50;
-
-        if (bannerSlides.length > 0) {
-
-            // Начальный активный слайд
-            let currentBannerSlide = bannerSlides.findIndex(slide =>
-                slide.classList.contains('banner__slide--active')
-            );
-
-            if (currentBannerSlide === -1) {
-                currentBannerSlide = 0;
+            // Жесты внутри баннера и акций не передаём навигации страницы
+            const area = slider.closest('.banner') || slider;
+            for (const type of ['touchstart', 'pointerdown']) {
+                area.addEventListener(type, e => e.stopPropagation(), { passive: true });
             }
 
-            // Клоны для бесконечного переключения
-            const firstClone = bannerSlides[0].cloneNode(true);
-            const lastClone = bannerSlides[bannerSlides.length - 1].cloneNode(true);
-
-            firstClone.classList.remove('banner__slide--active');
-            lastClone.classList.remove('banner__slide--active');
-
-            bannerTrack.prepend(lastClone);
-            bannerTrack.append(firstClone);
-
-            // Позиция трека с учётом клонированных слайдов
-            let trackPosition = currentBannerSlide + 1;
-
-            let autoplayTimer = null;
-            let isDragging = false;
-            let isPointerDown = false;
-            let startX = 0;
-            let startY = 0;
-            let dragDistance = 0;
-            let startTranslate = 0;
-            let pointerId = null;
-
-            // Ширина одного слайда
-            function getBannerSlideWidth() {
-                return bannerSlider.clientWidth;
-            }
-
-            // Установка положения трека
-            function setBannerTrackPosition(animate = true) {
-
-                bannerTrack.style.transition = animate
-                    ? 'transform 0.4s ease'
-                    : 'none';
-
-                const offset = -trackPosition * getBannerSlideWidth();
-
-                bannerTrack.style.transform =
-                    `translate3d(${offset}px, 0, 0)`;
-
-            }
-
-            // Обновление точек
-            function updateBannerDots() {
-
-                bannerDots.forEach((dot, index) => {
-
-                    dot.classList.toggle(
-                        'banner__dot--active',
-                        index === currentBannerSlide
-                    );
-
-                    dot.setAttribute(
-                        'aria-current',
-                        index === currentBannerSlide ? 'true' : 'false'
-                    );
-
+            // Синхронизация точек со слайдом
+            function updateDots(active) {
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('banner__dot--active', i === active);
+                    dot.setAttribute('aria-current', String(i === active));
                 });
-
             }
 
-            // Переключение на конкретный слайд
-            function showBannerSlide(index) {
-
-                currentBannerSlide =
-                    (index + bannerSlides.length) % bannerSlides.length;
-
-                trackPosition = currentBannerSlide + 1;
-
-                setBannerTrackPosition();
-                updateBannerDots();
-
+            function swipeStep(dx) {
+                const threshold = Math.min(50, track.clientWidth * 0.15);
+                return Math.abs(dx) >= threshold ? -Math.sign(dx) : 0;
             }
 
-            // Следующий слайд
-            function nextBannerSlide() {
+            // Располагаем соседние слайды по обе стороны от текущего
+            function render() {
+                slides.forEach((slide, i) => {
+                    slide.style.order = wrap(i - index + center);
+                    slide.classList.toggle('banner__slide--active', i === index);
+                    slide.inert = i !== index;
+                });
+                updateDots(index);
+                track.style.transform = position(center);
+            }
 
-                if (currentBannerSlide === bannerSlides.length - 1) {
+            // Автоматическое переключение
+            function autoplay() {
+                clearTimeout(timer);
+                if (document.hidden || drag || motion || reduced.matches) return;
+                if (slider.querySelector(':focus-visible')) return;
+                timer = setTimeout(() => move(1), delay);
+            }
 
-                    currentBannerSlide = 0;
-                    trackPosition = bannerSlides.length + 1;
+            function move(step) {
+                if (drag || motion) return;
+                clearTimeout(timer);
+                if (count === 2 && step < 0) step = 1;
 
-                } else {
+                updateDots(wrap(index + step));
 
-                    currentBannerSlide++;
-                    trackPosition++;
-
+                function finish() {
+                    index = wrap(index + step);
+                    motion = null;
+                    render();
+                    autoplay();
                 }
 
-                setBannerTrackPosition();
-                updateBannerDots();
+                if (reduced.matches || !track.animate) return finish();
 
+                motion = track.animate([
+                    { transform: track.style.transform },
+                    { transform: position(center + step) }
+                ], { duration: 400, easing: 'ease', fill: 'forwards' });
+
+                motion.onfinish = () => {
+                    motion.oncancel = null;
+                    motion.cancel();
+                    finish();
+                };
+                motion.oncancel = finish;
             }
 
-            // Предыдущий слайд
-            function prevBannerSlide() {
+            // Стрелки и точки
+            slider.querySelector('.banner__arrow--left')?.addEventListener('click', () => move(-1));
+            slider.querySelector('.banner__arrow--right')?.addEventListener('click', () => move(1));
 
-                if (currentBannerSlide === 0) {
-
-                    currentBannerSlide = bannerSlides.length - 1;
-                    trackPosition = 0;
-
-                } else {
-
-                    currentBannerSlide--;
-                    trackPosition--;
-
-                }
-
-                setBannerTrackPosition();
-                updateBannerDots();
-
-            }
-
-            // Обработка окончания анимации
-            bannerTrack.addEventListener('transitionend', (event) => {
-
-                if (event.target !== bannerTrack) return;
-
-                // Переход с клона последнего слайда на настоящий последний
-                if (trackPosition === 0) {
-
-                    trackPosition = bannerSlides.length;
-
-                    setBannerTrackPosition(false);
-
-                }
-
-                // Переход с клона первого слайда на настоящий первый
-                if (trackPosition === bannerSlides.length + 1) {
-
-                    trackPosition = 1;
-
-                    setBannerTrackPosition(false);
-
-                }
-
-            });
-
-            // Остановка автопрокрутки
-            function stopBannerAutoplay() {
-
-                if (autoplayTimer !== null) {
-                    clearInterval(autoplayTimer);
-                    autoplayTimer = null;
-                }
-
-            }
-
-            // Запуск автопрокрутки
-            function startBannerAutoplay() {
-
-                stopBannerAutoplay();
-
-                if (bannerSlides.length < 2 || document.hidden) return;
-
-                autoplayTimer = setInterval(() => {
-                    nextBannerSlide();
-                }, AUTOPLAY_DELAY);
-
-            }
-
-            // Перезапуск автопрокрутки
-            function restartBannerAutoplay() {
-                startBannerAutoplay();
-            }
-
-            // Стрелка назад
-            bannerPrevBtn?.addEventListener('click', () => {
-
-                prevBannerSlide();
-                restartBannerAutoplay();
-
-            });
-
-            // Стрелка вперёд
-            bannerNextBtn?.addEventListener('click', () => {
-
-                nextBannerSlide();
-                restartBannerAutoplay();
-
-            });
-
-            // Переключение по точкам
-            bannerDots.forEach((dot, index) => {
-
+            dots.forEach((dot, i) => {
                 dot.addEventListener('click', () => {
-
-                    showBannerSlide(index);
-                    restartBannerAutoplay();
-
+                    if (drag || motion || i >= count) return;
+                    const distance = wrap(i - index);
+                    if (distance === 1) return move(1);
+                    if (distance === count - 1) return move(-1);
+                    index = i;
+                    render();
+                    autoplay();
                 });
-
             });
 
-            // Остановка автопрокрутки при наведении
-            bannerSlider.addEventListener('mouseenter', stopBannerAutoplay);
-            bannerSlider.addEventListener('mouseleave', startBannerAutoplay);
+            // Перетаскивание мышью и пальцем
+            track.addEventListener('dragstart', e => e.preventDefault());
+            track.addEventListener('pointerdown', e => {
+                if (motion || drag || !e.isPrimary || e.button !== 0) return;
+                if (e.target.closest('button, a, input, textarea, select')) return;
 
-            // Учитываем видимость вкладки
-            document.addEventListener('visibilitychange', () => {
-
-                if (document.hidden) {
-                    stopBannerAutoplay();
-                } else {
-                    startBannerAutoplay();
-                }
-
+                clearTimeout(timer);
+                drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0 };
+                track.setPointerCapture(e.pointerId);
             });
 
-            // Начало перетаскивания мышью или пальцем
-            bannerTrack.addEventListener('pointerdown', (event) => {
+            track.addEventListener('pointermove', e => {
+                if (!drag || drag.id !== e.pointerId) return;
+                const dx = e.clientX - drag.x;
+                const dy = e.clientY - drag.y;
+                if (!drag.dx && (Math.abs(dx) < 6 || Math.abs(dy) >= Math.abs(dx))) return;
 
-                // Для мыши используем только левую кнопку
-                if (event.pointerType === 'mouse' && event.button !== 0) return;
-
-                // Не начинаем перетаскивание с интерактивных элементов
-                if (event.target.closest('button, a, input, textarea, select')) return;
-
-                isPointerDown = true;
-                isDragging = false;
-
-                pointerId = event.pointerId;
-
-                startX = event.clientX;
-                startY = event.clientY;
-
-                dragDistance = 0;
-
-                startTranslate = -trackPosition * getBannerSlideWidth();
-
-                stopBannerAutoplay();
-
-                bannerTrack.style.transition = 'none';
-
-                bannerTrack.setPointerCapture(event.pointerId);
-
+                const width = track.getBoundingClientRect().width;
+                if (!width) return;
+                drag.dx = Math.max(-width, Math.min(width, dx));
+                updateDots(wrap(index + swipeStep(drag.dx)));
+                const offset = count === 2 ? -Math.abs(drag.dx) : drag.dx;
+                track.style.transform = position(center - offset / width);
             });
 
-            // Перемещение слайда
-            bannerTrack.addEventListener('pointermove', (event) => {
+            function release(e) {
+                if (!drag || drag.id !== e.pointerId) return;
+                const dx = drag.dx;
+                drag = null;
 
-                if (!isPointerDown || event.pointerId !== pointerId) return;
-
-                const deltaX = event.clientX - startX;
-                const deltaY = event.clientY - startY;
-
-                // Определяем горизонтальное движение
-                if (!isDragging) {
-
-                    if (
-                        Math.abs(deltaX) < 5 ||
-                        Math.abs(deltaX) <= Math.abs(deltaY)
-                    ) {
-                        return;
-                    }
-
-                    isDragging = true;
-
-                }
-
-                dragDistance = deltaX;
-
-                const newTranslate = startTranslate + deltaX;
-
-                bannerTrack.style.transform =
-                    `translate3d(${newTranslate}px, 0, 0)`;
-
-            });
-
-            // Завершение перетаскивания
-            function finishBannerDrag(event) {
-
-                if (!isPointerDown) return;
-
-                if (
-                    event &&
-                    pointerId !== null &&
-                    event.pointerId !== pointerId
-                ) {
+                if (!dx || e.type !== 'pointerup') {
+                    render();
+                    autoplay();
                     return;
                 }
 
-                isPointerDown = false;
-
-                if (isDragging) {
-
-                    if (dragDistance < -SWIPE_THRESHOLD) {
-                        nextBannerSlide();
-                    } else if (dragDistance > SWIPE_THRESHOLD) {
-                        prevBannerSlide();
-                    } else {
-                        setBannerTrackPosition();
-                    }
-
-                } else {
-
-                    setBannerTrackPosition();
-
-                }
-
-                isDragging = false;
-                pointerId = null;
-
-                restartBannerAutoplay();
-
+                move(swipeStep(dx));
             }
 
-            bannerTrack.addEventListener('pointerup', finishBannerDrag);
-            bannerTrack.addEventListener('pointercancel', finishBannerDrag);
+            for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+                track.addEventListener(type, release);
+            }
 
-            bannerTrack.addEventListener('lostpointercapture', () => {
-
-                if (isPointerDown) {
-                    finishBannerDrag();
-                }
-
-            });
-
-            // Пересчёт положения при изменении размера окна
-            window.addEventListener('resize', () => {
-                setBannerTrackPosition(false);
-            });
-
-            // Первоначальная настройка
-            setBannerTrackPosition(false);
-            updateBannerDots();
-
-            startBannerAutoplay();
-
+            slider.addEventListener('focusin', autoplay);
+            slider.addEventListener('focusout', () => queueMicrotask(autoplay));
+            document.addEventListener('visibilitychange', autoplay);
+            reduced.addEventListener?.('change', autoplay);
+            render();
+            autoplay();
         }
 
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initBanner, { once: true });
+        } else {
+            initBanner();
+        }
+    })();
+
+    // Защита слайдера услуг от переключения страниц
+    {
+        const servicesArea = document.querySelector('.services');
+
+        const mobileServices = window.matchMedia(
+            '(min-width: 320px) and (max-width: 480px)'
+        );
+
+        if (servicesArea) {
+            const preventPageSwipe = (event) => {
+                if (mobileServices.matches) {
+                    event.stopPropagation();
+                }
+            };
+
+            servicesArea.addEventListener(
+                'touchstart',
+                preventPageSwipe,
+                { passive: true }
+            );
+
+            servicesArea.addEventListener(
+                'pointerdown',
+                preventPageSwipe,
+                { passive: true }
+            );
+        }
     }
 
     // Слайдер услуг
@@ -2134,4 +1964,287 @@ document.addEventListener('DOMContentLoaded', () => {
         initDrawerSwipe();
     }
 
+})();
+
+// Поисковые подсказки и добавление товара в корзину
+;(() => {
+    function initShop() {
+        if (document.getElementById('avt-cart-toast')) return;
+
+        const form = document.querySelector('.header__search');
+        const input = form?.querySelector('.header__search--input');
+        const cards = '.products__card, .banner__promo--card, .banner__slide';
+        const buttons = '.products__btn-buy, .banner__promo--btn, .banner__btn';
+        const storageKey = 'avt-zap.cart.v1';
+        const normalize = s => s.trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+        const compact = s => normalize(s).replace(/[\s-]/g, '');
+
+        function product(card) {
+            const name = card.querySelector('.products__title, .banner__promo--title, .banner__title')?.textContent.trim();
+            if (!name) return null;
+            const sku = card.dataset.sku?.trim() || '';
+            const codes = (card.dataset.transmission || '').split(',').map(s => s.trim()).filter(Boolean);
+            const img = card.querySelector('.products__img, .banner__promo--img, .banner__image--img');
+            const id = card.dataset.productId || sku || 'name:' + normalize(name);
+            return { id, name, sku, codes, image: img?.complete && !img.naturalWidth ? "" : img?.src || '', card };
+        }
+
+        // Размещаем элементы вне шапки, чтобы список не обрезался
+        const toast = document.createElement('div');
+        toast.id = 'avt-cart-toast';
+        toast.className = 'cart-toast';
+        toast.hidden = true;
+        toast.innerHTML = `
+            <span class="cart-toast__photo" aria-hidden="true"></span>
+            <div role="status" aria-live="polite" aria-atomic="true">
+                <strong></strong><p></p>
+            </div>
+            <button type="button" aria-label="Закрыть уведомление"></button>`;
+        document.body.append(toast);
+        let timer;
+
+        function hideToast() {
+            clearTimeout(timer);
+            toast.hidden = true;
+        }
+
+        function notify(item, ok) {
+            clearTimeout(timer);
+            const photo = toast.querySelector('.cart-toast__photo');
+            photo.innerHTML = '<i class="bx bx-cart"></i>';
+            if (item.image) {
+                const img = new Image();
+                img.alt = '';
+                img.onload = () => {
+                    if (photo.firstChild === icon) photo.replaceChildren(img);
+                };
+                const icon = photo.firstChild;
+                img.src = item.image;
+            }
+            toast.hidden = false;
+            toast.querySelector('strong').textContent = ok
+                ? 'Товар добавлен в корзину' : 'Не удалось сохранить корзину';
+            toast.querySelector('p').textContent = ok ? item.name : 'Проверьте доступ к хранилищу браузера.';
+            timer = setTimeout(hideToast, ok ? 3500 : 6000);
+        }
+
+        // Изоляция событий уведомления корзины
+        const toastClose = toast.querySelector('button');
+
+        const toastEvents = [
+            'pointerdown',
+            'pointerup',
+            'touchstart',
+            'touchend',
+            'mousedown',
+            'mouseup',
+            'click'
+        ];
+
+        toastEvents.forEach(eventName => {
+            toast.addEventListener(eventName, (event) => {
+                event.stopPropagation();
+            });
+        });
+
+        // Закрытие уведомления корзины
+        toastClose.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            hideToast();
+        });
+        document.addEventListener('click', e => {
+            const button = e.target.closest(buttons);
+            const card = button?.closest(cards);
+            if (!card || button.disabled) return;
+            const item = product(card);
+            if (!item) return;
+            e.preventDefault();
+            try {
+                const cart = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                if (!Array.isArray(cart)) throw Error();
+                const row = cart.find(p => p.id === item.id);
+                if (row) {
+                    if (!Number.isSafeInteger(row.quantity) || row.quantity < 1) throw Error();
+                    row.quantity++;
+                } else {
+                    const { id, name, sku, image } = item;
+                    cart.push({ id, name, sku, image, quantity: 1 });
+                }
+                localStorage.setItem(storageKey, JSON.stringify(cart));
+            } catch {
+                notify(item, false);
+                return;
+            }
+            notify(item, true);
+            document.dispatchEvent(new CustomEvent('avt:cartchange'));
+        });
+
+        if (!input) return;
+        const list = document.createElement('div');
+        list.className = 'search-hints';
+        list.id = 'avt-search-hints';
+        list.hidden = true;
+        list.setAttribute('role', 'listbox');
+        list.setAttribute('aria-label', 'Результаты поиска');
+        document.body.append(list);
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-label', 'Поиск по названию, артикулу или трансмиссии');
+        input.setAttribute('aria-controls', list.id);
+        input.setAttribute('aria-expanded', 'false');
+        input.setAttribute('aria-autocomplete', 'list');
+        input.autocomplete = 'off';
+        let entries = [];
+        let active = -1;
+
+        function close() {
+            list.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+            active = -1;
+        }
+
+        function place() {
+            if (list.hidden) return;
+            const rect = form.getBoundingClientRect();
+            const bottom = window.visualViewport
+                ? visualViewport.height + visualViewport.offsetTop : innerHeight;
+            const mobile = innerWidth <= 480;
+            const width = mobile ? innerWidth - 30 : Math.min(rect.width, innerWidth - 30);
+            list.style.width = width + 'px';
+            list.style.left = (mobile ? 15 : Math.max(15, Math.min(rect.left, innerWidth - width - 15))) + 'px';
+            list.style.top = (rect.bottom + 6) + 'px';
+            list.style.maxHeight = Math.max(0, Math.min(350, bottom - rect.bottom - 20)) + 'px';
+        }
+
+        function group(title, rows) {
+            if (!rows.length) return;
+            const header = document.createElement('div');
+            header.className = 'search-hints__title';
+            header.textContent = title;
+            list.append(header);
+            for (const row of rows) {
+                const el = document.createElement('div');
+                el.id = 'avt-result-' + entries.length;
+                el.className = 'search-hints__item';
+                el.setAttribute('role', 'option');
+                el.setAttribute('aria-selected', 'false');
+                el.textContent = row.label;
+                el.addEventListener('click', () => choose(row));
+                entries.push({ el, row });
+                list.append(el);
+            }
+        }
+
+        function search() {
+            close();
+            entries = [];
+            list.replaceChildren();
+            const q = normalize(input.value);
+            if (!q) return;
+            hideToast();
+            const products = new Map();
+            const codes = new Map();
+            const key = compact(q);
+            for (const card of document.querySelectorAll(cards)) {
+                const p = product(card);
+                if (!p) continue;
+                let found = false;
+                for (const code of p.codes) {
+                    if (key && compact(code).includes(key)) {
+                        codes.set(compact(code), { code, label: code });
+                        found = true;
+                    }
+                }
+                if (!found && !normalize(p.name).includes(q) && !(key && compact(p.sku).includes(key))) continue;
+                const label = p.sku ? p.name + ' — Артикул / ' + p.sku : p.name;
+                const prev = products.get(p.id);
+                if (!prev || (!prev.card.getClientRects().length && card.getClientRects().length)) {
+                    products.set(p.id, { card, label, name: p.name });
+                }
+            }
+            group('Найденные трансмиссии:', [...codes.values()]);
+            group('Найденные товары:', [...products.values()]);
+            if (!entries.length) {
+                const empty = document.createElement('div');
+                empty.className = 'search-hints__title';
+                empty.textContent = 'Ничего не найдено';
+                list.append(empty);
+            }
+            list.hidden = false;
+            list.scrollTop = 0;
+            input.setAttribute('aria-expanded', 'true');
+            place();
+        }
+
+        function choose(row) {
+            if (row.code) {
+                input.value = row.code;
+                input.focus();
+                search();
+                return;
+            }
+            input.value = row.name;
+            close();
+            input.blur();
+            const card = row.card;
+            if (card.matches('.products__card') && !card.getClientRects().length) {
+                document.querySelector('.products__filter-btn[data-filter="all"]')?.click();
+                if (!card.getClientRects().length) document.getElementById('loadMoreBtn')?.click();
+            }
+            const slide = card.closest('.banner__slide');
+            if (slide) {
+                const slider = slide.closest('.banner__slider');
+                const i = [...slider.querySelectorAll('.banner__slide')].indexOf(slide);
+                slider.querySelectorAll('.banner__dot')[i]?.click();
+            }
+            const target = slide?.closest('.banner__slider') || card;
+            const top = document.querySelector('.header__sticky')?.getBoundingClientRect().height || 0;
+            if (!slide) card.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+            window.scrollBy({ top: target.getBoundingClientRect().top - top - 15, behavior: 'instant' });
+            target.classList.add('avt-found');
+            setTimeout(() => target.classList.remove('avt-found'), 1600);
+        }
+
+        input.addEventListener('input', search);
+        input.addEventListener('focus', search);
+        input.addEventListener('click', () => { if (list.hidden) search(); });
+        input.addEventListener('keydown', e => {
+            if (e.isComposing) return;
+            if (e.key === 'Escape') { close(); return; }
+            if (e.key === 'Tab') { close(); return; }
+            if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+            if (list.hidden) search();
+            if (!entries.length) return;
+            e.preventDefault();
+            const n = entries.length;
+            active = e.key === 'ArrowDown' ? (active + 1) % n : (active <= 0 ? n - 1 : active - 1);
+            entries.forEach(({ el }, i) => el.setAttribute('aria-selected', String(i === active)));
+            input.setAttribute('aria-activedescendant', entries[active].el.id);
+            entries[active].el.scrollIntoView({ block: 'nearest' });
+        });
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            if (list.hidden) search();
+            const result = entries[active] || entries.find(x => x.row.card);
+            if (input.value.trim() && result) choose(result.row);
+        });
+        list.addEventListener('mousedown', e => e.preventDefault());
+        document.addEventListener('pointerdown', e => {
+            if (toast.contains(e.target)) return;
+
+            if (!form.contains(e.target) && !list.contains(e.target)) {
+                close();
+            }
+        }, true);
+        window.addEventListener('resize', place);
+        window.addEventListener('scroll', place, { passive: true });
+        window.visualViewport?.addEventListener('resize', place);
+        window.visualViewport?.addEventListener('scroll', place);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initShop, { once: true });
+    } else initShop();
 })();

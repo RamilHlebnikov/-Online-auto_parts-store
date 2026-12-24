@@ -745,3 +745,43 @@ html[data-theme="dark"] button:focus-visible,
 html[data-theme="dark"] a:focus-visible {
     outline-color: var(--primary);
 }
+
+html[data-theme="dark"] #avt-loader,
+#avt-loader[data-dark] {
+    background-color: var(--bg-body, #1B202C);
+    color: var(--text-main, #F0F3F8);
+}
+
+html[data-theme="dark"] .products__card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .products__card:hover {
+    border-color: var(--primary-color);
+}
+
+html[data-theme="dark"] .products__price-current {
+    color: var(--discount-color);
+}
+
+html[data-theme="dark"] .search-hints,
+html[data-theme="dark"] .cart-toast {
+    background: var(--bg-card, #252D3C);
+    color: var(--text-main, #F0F3F8);
+}
+
+html[data-theme="dark"] .search-hints__title {
+    color: var(--text-secondary, #B6BFCE);
+}
+
+html[data-theme="dark"] .search-hints__item:hover,
+html[data-theme="dark"] .search-hints__item[aria-selected="true"] {
+    background: var(--bg-input, #374359);
+}
+
+html[data-theme="dark"] .cart-toast strong {
+    color: #83BEFF;
+}

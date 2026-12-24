@@ -140,6 +140,99 @@ html {
     }
 } */
 
+/* Загрузка страницы */
+#avt-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: grid;
+    place-items: center;
+    background-color: var(--white-color, #fff);
+    color: #19263C;
+    transition: opacity 0.32s ease;
+}
+
+/* Плавное исчезновение загрузчика */
+#avt-loader[data-done] {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Размер механизма загрузки */
+#avt-loader > svg {
+    display: block;
+    width: min(86vw, 600px, 112vh);
+    width: min(86vw, 600px, 112dvh);
+    height: auto;
+    color: inherit;
+}
+
+/* Счётчик и круговая шкала */
+#avt-loader .avt-loader__dial {
+    fill: #0F2438;
+}
+
+#avt-loader .avt-loader__track {
+    stroke: #35536A;
+}
+
+#avt-loader-arc {
+    stroke: #39E2FF;
+}
+
+#avt-loader-value {
+    fill: #58EAFF;
+    font: 700 27px Arial, sans-serif;
+}
+
+/* Вращение механизма */
+@keyframes avt-loader-turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Декоративная окружность */
+#avt-loader .avt-loader__ring {
+    animation: avt-loader-turn 9s linear infinite;
+}
+
+/* Центральная шестерёнка */
+#avt-loader .avt-loader__main {
+    animation: avt-loader-turn 5s linear infinite;
+}
+
+/* Левая шестерёнка */
+#avt-loader .avt-loader__left {
+    animation: avt-loader-turn 2.5s linear infinite reverse;
+}
+
+/* Верхняя шестерёнка */
+#avt-loader .avt-loader__upper {
+    animation: avt-loader-turn 3s linear infinite reverse;
+}
+
+/* Нижняя шестерёнка */
+#avt-loader .avt-loader__lower {
+    animation: avt-loader-turn 2s linear infinite;
+}
+
+/* Правая шестерёнка */
+#avt-loader .avt-loader__right {
+    animation: avt-loader-turn 2.5s linear infinite;
+}
+
+/* Уменьшение движения */
+@media (prefers-reduced-motion: reduce) {
+    #avt-loader {
+        transition: none;
+    }
+
+    #avt-loader svg g {
+        animation: none !important;
+    }
+}
+
 .header__sticky {
     position: sticky;
     top: 0;
@@ -1136,6 +1229,11 @@ html {
     background-color: #004a99;
 }
 
+/* Мгновенное переключение точек баннера */
+.banner__dots .banner__dot {
+    transition: none;
+}
+
 /* Услуги */
 .services {
     padding: 70px 0;
@@ -2052,7 +2150,7 @@ html {
     font-weight: 700;
 }
 
-.modal__city--link::-webkit-scrollbar {
+.modal__city--list::-webkit-scrollbar {
     width: 6px;
 }
 
@@ -2746,6 +2844,143 @@ html[data-theme="dark"] .floating-controls .theme-switcher__icon--sun {
 .floating-controls button:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: -5px;
+}
+
+/* Поисковые подсказки и уведомление корзины */
+.search-hints,
+.cart-toast {
+    position: fixed;
+    z-index: 9999;
+    box-sizing: border-box;
+    background: var(--white-color, #fff);
+    color: var(--dark-blue-color, #0F2438);
+    border-radius: 10px;
+    box-shadow: 0 5px 22px rgb(15 36 56 / 16%);
+    font: 400 14px/1.4 var(--font-family-Roboto, Arial, sans-serif);
+    overflow-wrap: anywhere;
+}
+
+.search-hints[hidden],
+.cart-toast[hidden] {
+    display: none;
+}
+
+/* Результаты поиска */
+.search-hints {
+    padding: 6px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.search-hints__title {
+    padding: 8px 20px 5px;
+    color: #77778C;
+    font-size: 13px;
+}
+
+.search-hints__item {
+    padding: 9px 20px 9px 36px;
+    cursor: pointer;
+}
+
+.search-hints__item:hover,
+.search-hints__item[aria-selected="true"] {
+    background: var(--background-light-color, #F4F5FA);
+}
+
+.avt-found {
+    outline: 2px solid var(--primary-color, #005BB9);
+    outline-offset: -2px;
+}
+
+/* Уведомление о добавлении товара */
+.cart-toast {
+    top: max(16px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(510px, calc(100% - 30px));
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 4px 12px 18px;
+    border: 1px solid var(--primary-color, #005BB9);
+}
+
+.cart-toast__photo {
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+}
+
+.cart-toast__photo img {
+    display: block;
+    width: 100%;
+    height: 56px;
+    object-fit: contain;
+}
+
+.cart-toast strong {
+    display: block;
+    font-size: 18px;
+    line-height: 1.25;
+    font-weight: 500;
+    color: var(--primary-color, #005BB9);
+}
+
+.cart-toast p {
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.cart-toast button {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 40px;
+    height: 40px;
+    margin-top: -8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--background-alt-light-color, #A29DBC);
+    cursor: pointer;
+}
+
+.cart-toast button::before,
+.cart-toast button::after {
+    content: "";
+    grid-area: 1 / 1;
+    width: 27px;
+    height: 2px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+
+.cart-toast button::after {
+    transform: rotate(-45deg);
+}
+
+.cart-toast button:hover {
+    opacity: 0.8;
+}
+
+/* Обработка нажатий внутри уведомления корзины */
+.cart-toast {
+    pointer-events: auto;
+    isolation: isolate;
+}
+
+.cart-toast button {
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cart-toast button::before,
+.cart-toast button::after {
+    pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
