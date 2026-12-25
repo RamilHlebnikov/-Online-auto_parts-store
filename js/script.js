@@ -1665,6 +1665,16 @@ document.addEventListener('DOMContentLoaded', () => {
         // Установка темы для всей страницы
         themeRoot.setAttribute('data-theme', theme);
 
+        // Изменение цвета панели мобильного браузера
+        const themeColor = document.getElementById('theme-color');
+
+        if (themeColor) {
+            themeColor.setAttribute(
+                'content',
+                isDark ? '#151923' : '#0F2438'
+            );
+        }
+
         // Обновление состояния переключателя
         if (themeSwitcher) {
             themeSwitcher.setAttribute('aria-pressed', String(isDark));
