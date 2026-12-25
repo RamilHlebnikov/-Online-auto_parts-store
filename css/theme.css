@@ -248,38 +248,54 @@ html[data-theme="dark"] .services__arrow:disabled {
     opacity: 0.4;
 }
 
+/* Кнопки фильтрации товаров */
 html[data-theme="dark"] .products__filter-btn {
     background-color: transparent;
     border-color: var(--white-color);
     color: var(--white-color);
 }
 
-html[data-theme="dark"] .products__filter-btn:hover {
-    background-color: var(--primary-hover);
-    border-color: var(--primary-hover);
-    color: var(--white-color);
-}
-
+/* Активная кнопка фильтрации */
 html[data-theme="dark"] .products__filter-btn--active {
     background-color: var(--primary);
     border-color: var(--primary);
     color: var(--white-color);
 }
 
-html[data-theme="dark"] .products__filter-btn--active:hover {
-    background-color: transparent;
-    border-color: var(--white-color);
+/* Наведение на кнопки фильтрации */
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme="dark"] .products__filter-btn:not(.products__filter-btn--active):hover {
+        background-color: var(--primary);
+        border-color: var(--primary);
+        color: var(--white-color);
+    }
+
+    html[data-theme="dark"] .products__filter-btn--active:hover {
+        background-color: var(--primary-hover);
+        border-color: var(--primary-hover);
+        color: var(--white-color);
+    }
+}
+
+/* Нажатие на кнопку фильтрации */
+html[data-theme="dark"] .products__filter-btn:active {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
     color: var(--white-color);
 }
 
-html[data-theme="dark"] .products__card {
-    background-color: var(--bg-card);
-    border-color: var(--border-color);
-    box-shadow: var(--shadow-card);
+/* Количество найденных товаров */
+html[data-theme="dark"] .products__results-text {
+    color: var(--text-main);
 }
 
-html[data-theme="dark"] .products__card:hover {
-    border-color: var(--primary-hover);
+/* Кнопка сброса поиска */
+html[data-theme="dark"] .products__results-reset {
+    color: #80BFFF;
+}
+
+html[data-theme="dark"] .products__results-reset:hover {
+    color: var(--primary);
 }
 
 html[data-theme="dark"] .products__title {
@@ -305,10 +321,6 @@ html[data-theme="dark"] .products__rating--link:hover {
 
 html[data-theme="dark"] .products__price-label {
     color: var(--text-secondary);
-}
-
-html[data-theme="dark"] .products__price-current {
-    color: var(--primary);
 }
 
 html[data-theme="dark"] .products__price-old {

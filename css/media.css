@@ -1460,6 +1460,27 @@
         box-sizing: border-box;
     }
 
+    /* Результаты поиска товаров */
+    .products__results {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        margin-bottom: 15px;
+    }
+
+    /* Количество найденных товаров */
+    .products__results-text {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    /* Кнопка сброса поиска */
+    .products__results-reset {
+        min-height: 32px;
+        padding: 4px 0;
+        font-size: 13px;
+    }
+
     /* Сетка товаров */
     .products__grid {
         display: grid;
@@ -1471,19 +1492,9 @@
 
     /* Карточка товара */
     .products__card {
-        position: relative;
         min-width: 0;
         width: 100%;
         padding: 10px;
-        border: 1px solid var(--secondary-alt-color);
-        border-radius: 6px;
-        background-color: var(--white-color);
-        box-sizing: border-box;
-        transition: border-color var(--transition);
-    }
-
-    .products__card:hover {
-        border-color: var(--primary-color);
     }
 
     /* Акционная отметка */
@@ -1495,9 +1506,9 @@
         align-items: center;
         justify-content: center;
         padding: 4px 8px;
+        border-radius: 4px;
         background-color: var(--discount-color);
         color: var(--dark-blue-color);
-        border-radius: 4px;
         font-family: var(--font-family-Roboto);
         font-size: clamp(10px, 2.8vw, 12px);
         font-weight: 700;
@@ -1574,64 +1585,53 @@
 
     /* Стоимость товара */
     .products__price-wrap {
-        display: flex;
-        align-items: baseline;
         flex-wrap: wrap;
         gap: 5px;
         min-height: 22px;
         margin-bottom: 10px;
     }
 
+    /* Цена по запросу */
     .products__price-label {
         font-size: clamp(11px, 3.2vw, 15px);
-        font-weight: 400;
         line-height: 1.3;
     }
 
+    /* Текущая стоимость товара */
     .products__price-current {
         font-size: clamp(15px, 4vw, 20px);
-        font-weight: 700;
         line-height: 1.2;
         color: var(--discount-color);
         white-space: nowrap;
     }
 
+    /* Старая стоимость товара */
     .products__price-old {
         font-size: clamp(11px, 3vw, 14px);
-        font-weight: 400;
         line-height: 1.2;
-        text-decoration: line-through;
         white-space: nowrap;
     }
 
     /* Кнопки управления товаром */
     .products__actions {
-        display: flex;
-        align-items: center;
         justify-content: space-between;
         gap: 6px;
         width: 100%;
-        margin-top: auto;
     }
 
     /* Кнопка добавления в корзину */
     .products__btn-buy {
-        display: flex;
-        align-items: center;
-        justify-content: center;
         flex: 1;
         min-width: 0;
         min-height: clamp(36px, 10vw, 46px);
         gap: 5px;
         padding: 8px 4px;
-        border-radius: 6px;
         font-size: clamp(12px, 3.2vw, 15px);
-        font-weight: 500;
         line-height: 1.2;
         white-space: nowrap;
-        box-sizing: border-box;
     }
 
+    /* Иконка корзины */
     .products__btn-buy svg {
         display: block;
         width: clamp(14px, 4vw, 18px);
@@ -1641,21 +1641,15 @@
 
     /* Кнопка добавления в избранное */
     .products__btn-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
         width: clamp(30px, 8.5vw, 40px);
         height: clamp(36px, 10vw, 46px);
         padding: 0;
-        border: none;
-        background-color: transparent;
         color: var(--primary-color);
         flex-shrink: 0;
-        box-sizing: border-box;
     }
 
+    /* Иконка избранного */
     .products__btn-icon svg {
-        display: block;
         width: clamp(18px, 5vw, 24px);
         height: clamp(18px, 5vw, 24px);
         flex-shrink: 0;
@@ -1672,14 +1666,13 @@
         content: none;
     }
 
-    /* Кнопка показа дополнительных товаров */
+    /* Контейнер кнопки показа дополнительных товаров */
     .products__more {
-        display: flex;
         align-items: center;
-        justify-content: center;
         width: 100%;
     }
 
+    /* Кнопка показа дополнительных товаров */
     .products__more-btn {
         display: inline-flex;
         align-items: center;
@@ -1689,13 +1682,9 @@
         max-width: 240px;
         min-height: clamp(38px, 10vw, 46px);
         padding: 8px 15px;
-        border: 2px solid var(--primary-color);
-        border-radius: 6px;
         font-size: clamp(13px, 3.5vw, 16px);
-        font-weight: 500;
         line-height: 1.2;
         white-space: nowrap;
-        box-sizing: border-box;
     }
 
     /* Доступность кнопок */
@@ -1798,35 +1787,26 @@
 
     /* Способы оплаты */
     .footer__payments {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
         flex-wrap: wrap;
-        gap: 10px !important;
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
     }
 
+    /* Иконки платёжных систем */
     .footer__payments .footer__payment--icon {
-        display: block !important;
-        width: auto !important;
         max-width: 28%;
-        height: 30px !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        object-fit: contain !important;
-        border-radius: 4px;
+        height: 30px;
+        margin: 0;
         flex-shrink: 0;
     }
 
+    /* Размеры иконок Visa и Mastercard */
     .footer__payments .footer__payment--icon[alt="Visa"],
     .footer__payments .footer__payment--icon[alt="MasterCard"] {
-        height: 32px !important;
+        height: 32px;
     }
 
+    /* Размер иконки Мир */
     .footer__payments .footer__payment--icon[alt="МИР"] {
-        height: 22px !important;
+        height: 22px;
     }
 
     /* Контактная информация */

@@ -1,5 +1,26 @@
 document.addEventListener('DOMContentLoaded', () => {
 
+    // Безопасное получение данных из локального хранилища
+    function getStorageItem(key, fallback = null) {
+        try {
+            return localStorage.getItem(key) ?? fallback;
+        } catch (error) {
+            console.warn('Не удалось получить данные из хранилища', error);
+            return fallback;
+        }
+    }
+
+    // Безопасное сохранение данных в локальное хранилище
+    function setStorageItem(key, value) {
+        try {
+            localStorage.setItem(key, value);
+            return true;
+        } catch (error) {
+            console.warn('Не удалось сохранить данные в хранилище', error);
+            return false;
+        }
+    }
+
     // Уведомление Cookie
     const cookieNotification = document.querySelector('#cookie-notifications');
     const cookieAccept = document.querySelector('.cookie__accept');
@@ -153,35 +174,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Принять все категории Cookie
     cookieAccept?.addEventListener('click', () => {
+        saveCookieConsent(true, true);
 
-        const saved = saveCookieConsent(true, true);
+        restoreCookiePreferences({
+            analytics: true,
+            marketing: true
+        });
 
-        if (saved) {
-
-            restoreCookiePreferences({
-                analytics: true,
-                marketing: true
-            });
-
-            hideCookieNotification();
-        }
+        hideCookieNotification();
     });
 
 
     // Отклонить необязательные категории Cookie
     cookieDecline?.addEventListener('click', () => {
+        saveCookieConsent(false, false);
 
-        const saved = saveCookieConsent(false, false);
+        restoreCookiePreferences({
+            analytics: false,
+            marketing: false
+        });
 
-        if (saved) {
-
-            restoreCookiePreferences({
-                analytics: false,
-                marketing: false
-            });
-
-            hideCookieNotification();
-        }
+        hideCookieNotification();
     });
 
 
@@ -211,20 +224,73 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Сохранение индивидуальных настроек Cookie
     cookieSave?.addEventListener('click', () => {
-
         const analyticsEnabled = cookieAnalytics?.checked ?? false;
         const marketingEnabled = cookieMarketing?.checked ?? false;
 
-        const saved = saveCookieConsent(
-            analyticsEnabled,
-            marketingEnabled
+        saveCookieConsent(analyticsEnabled, marketingEnabled);
+
+        hideCookieNotification();
+    });
+
+    // Управление прокруткой страницы при открытии модальных окон
+    const activeModals = new Set();
+
+    let savedScrollPosition = 0;
+
+    // Блокировка прокрутки страницы
+    function lockPageScroll(modal) {
+        if (!modal || activeModals.has(modal)) return;
+
+        if (activeModals.size === 0) {
+            savedScrollPosition = window.scrollY;
+
+            document.documentElement.classList.add(
+                'modal-scroll-locked'
+            );
+        }
+
+        activeModals.add(modal);
+    }
+
+    // Восстановление прокрутки страницы
+    function unlockPageScroll(modal) {
+        if (!modal || !activeModals.has(modal)) return;
+
+        activeModals.delete(modal);
+
+        if (activeModals.size > 0) return;
+
+        document.documentElement.classList.remove(
+            'modal-scroll-locked'
         );
 
-        if (saved) {
+        window.scrollTo({
+            top: savedScrollPosition,
+            behavior: 'instant'
+        });
+    }
 
-            hideCookieNotification();
+    // Защита от прокрутки фона на сенсорных устройствах
+    document.addEventListener('touchmove', (event) => {
+        if (activeModals.size === 0) return;
+        if (event.touches.length !== 1) return;
+
+        const scrollContainer = event.target.closest(
+            '.modal__city--list, .modal__callback'
+        );
+
+        if (
+            scrollContainer &&
+            [...activeModals].some(modal => modal.contains(scrollContainer)) &&
+            scrollContainer.scrollHeight > scrollContainer.clientHeight
+        ) {
+            return;
         }
-    });
+
+        if (event.cancelable) {
+            event.preventDefault();
+        }
+    }, { passive: false });
 
     // Модальное окно выбора города
     const openBtn = document.querySelector('.city__selector');
@@ -236,9 +302,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const cityNameSpan = document.querySelector('.city__name');
     const searchInput = document.querySelector('.modal__city--input');
 
-    let selectedCity = localStorage.getItem('selectedCity');
+    let selectedCity = getStorageItem('selectedCity');
     let previousFocus = null;
-    let previousOverflow = '';
     let backgroundElements = [];
 
 
@@ -337,9 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Блокировка фона модального окна
     const lockBackground = () => {
 
-        previousOverflow = document.body.style.overflow;
-
-        document.body.style.overflow = 'hidden';
+        lockPageScroll(modalOverlay);
 
         backgroundElements = Array.from(
             modalOverlay.parentElement.children
@@ -363,7 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Восстановление фона
     const unlockBackground = () => {
 
-        document.body.style.overflow = previousOverflow;
+        unlockPageScroll(modalOverlay);
 
         backgroundElements.forEach(({ element, inert }) => {
 
@@ -430,7 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Возврат фокуса на элемент открытия
         if (previousFocus && previousFocus.isConnected) {
 
-            previousFocus.focus();
+            previousFocus.focus({ preventScroll: true });
         }
     };
 
@@ -462,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedCity = link.textContent.trim();
 
         // Сохранение выбранного города
-        localStorage.setItem('selectedCity', selectedCity);
+        setStorageItem('selectedCity', selectedCity);
 
         // Отображение города в шапке
         if (cityNameSpan) {
@@ -741,7 +804,6 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     let callbackPreviousFocus = null;
-    let callbackPreviousOverflow = '';
     let callbackBackgroundElements = [];
 
 
@@ -787,9 +849,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Блокировка фона модального окна
     const lockCallbackBackground = () => {
 
-        callbackPreviousOverflow = document.body.style.overflow;
-
-        document.body.style.overflow = 'hidden';
+        lockPageScroll(callbackOverlay);
 
         callbackBackgroundElements = Array.from(
             callbackOverlay.parentElement.children
@@ -813,7 +873,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Восстановление фона
     const unlockCallbackBackground = () => {
 
-        document.body.style.overflow = callbackPreviousOverflow;
+        unlockPageScroll(callbackOverlay);
 
         callbackBackgroundElements.forEach(({ element, inert }) => {
 
@@ -883,7 +943,7 @@ document.addEventListener('DOMContentLoaded', () => {
             callbackPreviousFocus.isConnected
         ) {
 
-            callbackPreviousFocus.focus();
+            callbackPreviousFocus.focus({ preventScroll: true });
         }
 
         callbackPreviousFocus = null;
@@ -1015,7 +1075,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const navMenu = document.querySelector('.top__bar--nav');
         const rightMenu = document.querySelector('.top__bar--right');
 
-        const mobileMedia = window.matchMedia('(max-width: 480px)');
+        const mobileMedia = window.matchMedia(
+            '(min-width: 320px) and (max-width: 480px)'
+        );
 
         if (menuToggle && navMenu && rightMenu) {
 
@@ -1434,95 +1496,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Фильтрация и кнопка "Показать еще"
-    const filterBtns = document.querySelectorAll('.products__filter-btn');
-    const productCards = document.querySelectorAll('.products__card');
-    const loadMoreBtn = document.getElementById('loadMoreBtn');
-    const productsGrid = document.querySelector('.products__grid');
-    const moreWrapper = document.querySelector('.products__more');
-
-    // Функция для применения фильтра
-    function applyFilter(filterValue) {
-        // Сброс кнопки "Показать еще" в исходное состояние при смене фильтра
-        productsGrid.classList.remove('products__grid--all-visible');
-        if (loadMoreBtn) loadMoreBtn.textContent = 'Показать еще';
-
-        productCards.forEach(card => {
-            const category = card.getAttribute('data-category');
-            const isHidden = card.classList.contains('products__card--hidden');
-
-            // Если выбран фильтр "Все"
-            if (filterValue === 'all') {
-                // Скрытые карточки (9, 10) показ только если нажата "Показать еще"
-                if (isHidden) {
-                    card.style.display = 'none'; // Скрытие (ждем клика по кнопке)
-                } else {
-                    card.style.display = 'flex'; // Показ обычных
-                }
-            } 
-            // Если выбран фильтр "Акции"
-            else if (filterValue === 'sale') {
-                // Показ всех карточек с акцией, даже если они скрытые
-                if (category === 'sale') {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            }
-        });
-
-        // Управление видимостью кнопки "Показать еще"
-        if (moreWrapper) {
-            if (filterValue === 'sale') {
-                // Если выбраны акции, кнопка не нужна (все акции уже показаны)
-                moreWrapper.style.display = 'none';
-            } else {
-                // Если выбрано "Все", кнопка нужна
-                moreWrapper.style.display = 'flex';
-            }
-        }
-    }
-
-    // Обработчик клика по кнопкам фильтра
-    if (filterBtns.length > 0) {
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                // Меняется активный класс
-                filterBtns.forEach(b => b.classList.remove('products__filter-btn--active'));
-                btn.classList.add('products__filter-btn--active');
-
-                // Применяется фильтр
-                const filterValue = btn.getAttribute('data-filter');
-                applyFilter(filterValue);
-            });
-        });
-    }
-
-    // Обработчик клика по кнопке "Показать еще"
-    if (loadMoreBtn && productsGrid) {
-        loadMoreBtn.addEventListener('click', () => {
-            const isAllVisible = productsGrid.classList.contains('products__grid--all-visible');
-
-            if (isAllVisible) {
-                productsGrid.classList.remove('products__grid--all-visible');
-                loadMoreBtn.textContent = 'Показать еще';
-                // Скрытие карточки
-                productCards.forEach(card => {
-                    if (card.classList.contains('products__card--hidden')) {
-                        card.style.display = 'none';
-                    }
-                });
-            } else {
-                productsGrid.classList.add('products__grid--all-visible');
-                loadMoreBtn.textContent = 'Скрыть все';
-                // Показ скрытой карточки
-                productCards.forEach(card => {
-                    if (card.classList.contains('products__card--hidden')) {
-                        card.style.display = 'flex';
-                    }
-                });
-            }
-        });
-    }
+    
 
     // Выпадающее меню "Каталог"
     const catalogBtn = document.getElementById('catalogBtn');
@@ -1703,7 +1677,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Получение сохранённой темы
-    const savedTheme = localStorage.getItem('theme');
+    const savedTheme = getStorageItem('theme', 'light');
 
     // Применение сохранённой темы при загрузке страницы
     applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
@@ -1718,7 +1692,7 @@ document.addEventListener('DOMContentLoaded', () => {
             applyTheme(newTheme);
 
             // Сохранение выбранной темы
-            localStorage.setItem('theme', newTheme);
+            setStorageItem('theme', newTheme);
         });
     }
 
@@ -2081,154 +2055,577 @@ document.addEventListener('DOMContentLoaded', () => {
             document.dispatchEvent(new CustomEvent('avt:cartchange'));
         });
 
+        // Фильтрация товаров и результаты поиска
+        const section = document.querySelector('.products');
+        const grid = section?.querySelector('.products__grid');
+        const filters = section?.querySelector('.products__filters');
+        const more = section?.querySelector('.products__more');
+        const loadMore = section?.querySelector('#loadMoreBtn');
+
+        const filterButtons = [
+            ...(filters?.querySelectorAll('[data-filter]') || [])
+        ];
+
+        const allButton = filterButtons.find(
+            button => button.dataset.filter === 'all'
+        );
+
+        // Создание блока результатов поиска
+        const results = document.createElement('div');
+        const summary = document.createElement('span');
+        const reset = document.createElement('button');
+
+        results.className = 'products__results';
+        results.hidden = true;
+
+        summary.className = 'products__results-text';
+        summary.setAttribute('role', 'status');
+        summary.setAttribute('aria-live', 'polite');
+
+        reset.className = 'products__results-reset';
+        reset.type = 'button';
+        reset.textContent = 'Сбросить поиск';
+
+        results.append(summary, reset);
+        grid?.before(results);
+
+        // Текущее состояние каталога
+        let category = 'all';
+        let expanded = false;
+        let selection = null;
+
+        // Отображение товаров
+        function renderProducts() {
+            if (!grid) return;
+
+            filterButtons.forEach(button => {
+                const selected = button.dataset.filter === category;
+
+                button.classList.toggle(
+                    'products__filter-btn--active',
+                    selected
+                );
+
+                button.setAttribute('aria-pressed', String(selected));
+            });
+
+            const limited = category === 'all' && !selection;
+
+            grid.classList.toggle(
+                'products__grid--all-visible',
+                limited && expanded
+            );
+
+            let total = 0;
+            let hasExtra = false;
+
+            const productCards = grid.querySelectorAll('.products__card');
+
+            productCards.forEach(card => {
+                const extra = card.classList.contains(
+                    'products__card--hidden'
+                );
+
+                if (extra) {
+                    hasExtra = true;
+                }
+
+                const item = selection ? product(card) : null;
+
+                const matchesCategory =
+                    category === 'all' ||
+                    card.dataset.category === category;
+
+                const matchesSearch =
+                    !selection ||
+                    (item && selection.test(item));
+
+                const matchesVisibility =
+                    !limited ||
+                    expanded ||
+                    !extra;
+
+                const visible =
+                    matchesCategory &&
+                    matchesSearch &&
+                    matchesVisibility;
+
+                card.style.display = visible ? 'flex' : 'none';
+
+                if (visible) {
+                    total++;
+                }
+            });
+
+            // Управление кнопкой показа дополнительных товаров
+            if (more) {
+                more.style.display =
+                    limited && hasExtra ? 'flex' : 'none';
+            }
+
+            if (loadMore) {
+                loadMore.textContent = expanded
+                    ? 'Свернуть'
+                    : 'Показать ещё';
+
+                loadMore.setAttribute(
+                    'aria-expanded',
+                    String(expanded)
+                );
+            }
+
+            // Отображение количества найденных товаров
+            results.hidden = !selection;
+
+            if (selection) {
+                if (total > 0) {
+                    summary.textContent =
+                        'По запросу «' +
+                        selection.label +
+                        '» найдено товаров: ' +
+                        total;
+                } else if (category === 'sale') {
+                    summary.textContent =
+                        'По вашему запросу нет товаров по акции';
+                } else {
+                    summary.textContent =
+                        'По запросу «' +
+                        selection.label +
+                        '» ничего не найдено';
+                }
+            } else {
+                summary.textContent = '';
+            }
+        }
+
+        // Переключение фильтров товаров
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                category = button.dataset.filter;
+                expanded = false;
+
+                renderProducts();
+            });
+        });
+
+        // Показ дополнительных товаров
+        loadMore?.addEventListener('click', () => {
+            expanded = !expanded;
+
+            renderProducts();
+        });
+
+        // Первоначальное отображение каталога
+        renderProducts();
+
+        // Применение нового поискового запроса
+        function applySearch(next) {
+            selection = next;
+            category = 'all';
+            expanded = false;
+
+            renderProducts();
+        }
+
+        // Очистка результатов поиска
+        function clearResults() {
+            if (selection) {
+                applySearch(null);
+            }
+        }
+
         if (!input) return;
+
+        // Сброс поискового запроса
+        reset.addEventListener('click', () => {
+            input.value = '';
+
+            close();
+            clearResults();
+
+            allButton?.focus({
+                preventScroll: true
+            });
+        });
+
+        // Создание выпадающего списка поиска
         const list = document.createElement('div');
+
         list.className = 'search-hints';
         list.id = 'avt-search-hints';
         list.hidden = true;
+
         list.setAttribute('role', 'listbox');
         list.setAttribute('aria-label', 'Результаты поиска');
+
         document.body.append(list);
+
+        // Настройки доступности поиска
         input.setAttribute('role', 'combobox');
-        input.setAttribute('aria-label', 'Поиск по названию, артикулу или трансмиссии');
+        input.setAttribute(
+            'aria-label',
+            'Поиск по названию, артикулу или трансмиссии'
+        );
+
         input.setAttribute('aria-controls', list.id);
         input.setAttribute('aria-expanded', 'false');
         input.setAttribute('aria-autocomplete', 'list');
+
         input.autocomplete = 'off';
+
         let entries = [];
         let active = -1;
 
+        // Закрытие выпадающего списка
         function close() {
             list.hidden = true;
+
             input.setAttribute('aria-expanded', 'false');
             input.removeAttribute('aria-activedescendant');
+
             active = -1;
         }
 
+        // Расположение выпадающего списка
         function place() {
             if (list.hidden) return;
+
             const rect = form.getBoundingClientRect();
+
             const bottom = window.visualViewport
-                ? visualViewport.height + visualViewport.offsetTop : innerHeight;
-            const mobile = innerWidth <= 480;
-            const width = mobile ? innerWidth - 30 : Math.min(rect.width, innerWidth - 30);
+                ? visualViewport.height + visualViewport.offsetTop
+                : window.innerHeight;
+
+            const mobile = window.innerWidth <= 480;
+
+            const width = mobile
+                ? window.innerWidth - 30
+                : Math.min(rect.width, window.innerWidth - 30);
+
             list.style.width = width + 'px';
-            list.style.left = (mobile ? 15 : Math.max(15, Math.min(rect.left, innerWidth - width - 15))) + 'px';
-            list.style.top = (rect.bottom + 6) + 'px';
-            list.style.maxHeight = Math.max(0, Math.min(350, bottom - rect.bottom - 20)) + 'px';
+
+            list.style.left = (
+                mobile
+                    ? 15
+                    : Math.max(
+                        15,
+                        Math.min(
+                            rect.left,
+                            window.innerWidth - width - 15
+                        )
+                    )
+            ) + 'px';
+
+            list.style.top = rect.bottom + 6 + 'px';
+
+            list.style.maxHeight = Math.max(
+                0,
+                Math.min(350, bottom - rect.bottom - 20)
+            ) + 'px';
         }
 
+        // Создание группы поисковых подсказок
         function group(title, rows) {
             if (!rows.length) return;
+
             const header = document.createElement('div');
+
             header.className = 'search-hints__title';
             header.textContent = title;
+
             list.append(header);
-            for (const row of rows) {
+
+            rows.forEach(row => {
                 const el = document.createElement('div');
+
                 el.id = 'avt-result-' + entries.length;
                 el.className = 'search-hints__item';
+
                 el.setAttribute('role', 'option');
                 el.setAttribute('aria-selected', 'false');
+
                 el.textContent = row.label;
-                el.addEventListener('click', () => choose(row));
+
+                el.addEventListener('click', () => {
+                    choose(row);
+                });
+
                 entries.push({ el, row });
                 list.append(el);
-            }
+            });
         }
 
+        // Проверка соответствия товара поисковому запросу
+        function matchesQuery(item, text) {
+            const query = normalize(text);
+            const key = compact(query);
+
+            if (!key) return false;
+
+            const name = normalize(item.name);
+            const words = query.split(' ');
+
+            return (
+                words.every(word => name.includes(word)) ||
+                compact(name).includes(key) ||
+                compact(item.sku).includes(key) ||
+                item.codes.some(code => compact(code).includes(key))
+            );
+        }
+
+        // Поиск товаров и трансмиссий
         function search() {
             close();
+
             entries = [];
             list.replaceChildren();
-            const q = normalize(input.value);
-            if (!q) return;
+
+            const query = normalize(input.value);
+
+            if (!query) {
+                clearResults();
+                return;
+            }
+
             hideToast();
+
             const products = new Map();
             const codes = new Map();
-            const key = compact(q);
-            for (const card of document.querySelectorAll(cards)) {
-                const p = product(card);
-                if (!p) continue;
-                let found = false;
-                for (const code of p.codes) {
-                    if (key && compact(code).includes(key)) {
-                        codes.set(compact(code), { code, label: code });
-                        found = true;
+            const key = compact(query);
+
+            document.querySelectorAll(cards).forEach(card => {
+                const item = product(card);
+
+                if (!item || !matchesQuery(item, query)) return;
+
+                item.codes.forEach(code => {
+                    if (compact(code).includes(key)) {
+                        codes.set(compact(code), {
+                            code,
+                            label: code
+                        });
                     }
+                });
+
+                const label = item.sku
+                    ? item.name + ' — Артикул / ' + item.sku
+                    : item.name;
+
+                if (!products.has(item.id) || grid?.contains(card)) {
+                    products.set(item.id, {
+                        ...item,
+                        label
+                    });
                 }
-                if (!found && !normalize(p.name).includes(q) && !(key && compact(p.sku).includes(key))) continue;
-                const label = p.sku ? p.name + ' — Артикул / ' + p.sku : p.name;
-                const prev = products.get(p.id);
-                if (!prev || (!prev.card.getClientRects().length && card.getClientRects().length)) {
-                    products.set(p.id, { card, label, name: p.name });
-                }
-            }
-            group('Найденные трансмиссии:', [...codes.values()]);
-            group('Найденные товары:', [...products.values()]);
+            });
+
+            group(
+                'Найденные трансмиссии:',
+                [...codes.values()]
+            );
+
+            group(
+                'Найденные товары:',
+                [...products.values()]
+            );
+
+            // Отсутствие результатов поиска
             if (!entries.length) {
                 const empty = document.createElement('div');
+
                 empty.className = 'search-hints__title';
                 empty.textContent = 'Ничего не найдено';
+
                 list.append(empty);
             }
+
             list.hidden = false;
             list.scrollTop = 0;
+
             input.setAttribute('aria-expanded', 'true');
+
             place();
         }
 
-        function choose(row) {
-            if (row.code) {
-                input.value = row.code;
-                input.focus();
-                search();
-                return;
-            }
-            input.value = row.name;
-            close();
-            input.blur();
-            const card = row.card;
-            if (card.matches('.products__card') && !card.getClientRects().length) {
-                document.querySelector('.products__filter-btn[data-filter="all"]')?.click();
-                if (!card.getClientRects().length) document.getElementById('loadMoreBtn')?.click();
-            }
-            const slide = card.closest('.banner__slide');
-            if (slide) {
-                const slider = slide.closest('.banner__slider');
-                const i = [...slider.querySelectorAll('.banner__slide')].indexOf(slide);
-                slider.querySelectorAll('.banner__dot')[i]?.click();
-            }
-            const target = slide?.closest('.banner__slider') || card;
-            const top = document.querySelector('.header__sticky')?.getBoundingClientRect().height || 0;
-            if (!slide) card.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-            window.scrollBy({ top: target.getBoundingClientRect().top - top - 15, behavior: 'instant' });
-            target.classList.add('avt-found');
-            setTimeout(() => target.classList.remove('avt-found'), 1600);
+        // Плавная прокрутка с учётом фиксированной шапки
+        function scrollToResult(target) {
+            if (!target) return;
+
+            requestAnimationFrame(() => {
+                const header = document.querySelector('.header__sticky');
+
+                const offset = header &&
+                    ['fixed', 'sticky'].includes(
+                        getComputedStyle(header).position
+                    )
+                    ? header.getBoundingClientRect().height
+                    : 0;
+
+                const position =
+                    target.getBoundingClientRect().top +
+                    window.scrollY -
+                    offset -
+                    15;
+
+                window.scrollTo({
+                    top: Math.max(0, position),
+                    behavior: window.matchMedia(
+                        '(prefers-reduced-motion: reduce)'
+                    ).matches ? 'instant' : 'smooth'
+                });
+            });
         }
 
+        // Выбор товара или подтверждение поиска
+        function choose(row) {
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            let test;
+
+            if (row?.code) {
+                test = item => item.codes.some(
+                    code => compact(code) === compact(row.code)
+                );
+            } else if (row?.card) {
+                test = item => item.id === row.id;
+            } else {
+                test = item => matchesQuery(item, text);
+            }
+
+            const inGrid = [
+                ...(grid?.querySelectorAll('.products__card') || [])
+            ].some(card => {
+                const item = product(card);
+
+                return item && test(item);
+            });
+
+            close();
+            input.blur();
+
+            // Переход к товару из баннера
+            if (!inGrid) {
+                const bannerCards = document.querySelectorAll(
+                    '.banner__slide, .banner__promo--card'
+                );
+
+                const card = [...bannerCards].find(element => {
+                    const item = product(element);
+
+                    return item && test(item);
+                });
+
+                if (card) {
+                    clearResults();
+
+                    const slider = card.closest('.banner__slider');
+
+                    if (slider) {
+                        const slides = [
+                            ...slider.querySelectorAll('.banner__slide')
+                        ];
+
+                        const index = slides.indexOf(card);
+
+                        slider.querySelectorAll('.banner__dot')[index]?.click();
+                    } else {
+                        card.scrollIntoView({
+                            block: 'nearest',
+                            inline: 'nearest',
+                            behavior: 'instant'
+                        });
+                    }
+
+                    scrollToResult(slider || card);
+                    return;
+                }
+            }
+
+            if (!grid) return;
+
+            // Вывод найденных товаров
+            applySearch({
+                label: row?.label || text,
+                test
+            });
+
+            scrollToResult(section);
+        }
+
+        // Обработка ввода поискового запроса
         input.addEventListener('input', search);
+
         input.addEventListener('focus', search);
-        input.addEventListener('click', () => { if (list.hidden) search(); });
-        input.addEventListener('keydown', e => {
-            if (e.isComposing) return;
-            if (e.key === 'Escape') { close(); return; }
-            if (e.key === 'Tab') { close(); return; }
-            if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
-            if (list.hidden) search();
-            if (!entries.length) return;
-            e.preventDefault();
-            const n = entries.length;
-            active = e.key === 'ArrowDown' ? (active + 1) % n : (active <= 0 ? n - 1 : active - 1);
-            entries.forEach(({ el }, i) => el.setAttribute('aria-selected', String(i === active)));
-            input.setAttribute('aria-activedescendant', entries[active].el.id);
-            entries[active].el.scrollIntoView({ block: 'nearest' });
+
+        input.addEventListener('click', () => {
+            if (list.hidden) {
+                search();
+            }
         });
-        form.addEventListener('submit', e => {
-            e.preventDefault();
-            if (list.hidden) search();
-            const result = entries[active] || entries.find(x => x.row.card);
-            if (input.value.trim() && result) choose(result.row);
+
+        // Очистка поля поиска
+        input.addEventListener('search', () => {
+            if (!input.value.trim()) {
+                close();
+                clearResults();
+            }
+        });
+
+        // Управление поиском с клавиатуры
+        input.addEventListener('keydown', event => {
+            if (event.isComposing) return;
+
+            if (event.key === 'Escape' || event.key === 'Tab') {
+                close();
+                return;
+            }
+
+            if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+
+            if (list.hidden) {
+                search();
+            }
+
+            if (!entries.length) return;
+
+            event.preventDefault();
+
+            const count = entries.length;
+
+            active = event.key === 'ArrowDown'
+                ? (active + 1) % count
+                : (active <= 0 ? count - 1 : active - 1);
+
+            entries.forEach(({ el }, index) => {
+                el.setAttribute(
+                    'aria-selected',
+                    String(index === active)
+                );
+            });
+
+            input.setAttribute(
+                'aria-activedescendant',
+                entries[active].el.id
+            );
+
+            entries[active].el.scrollIntoView({
+                block: 'nearest'
+            });
+        });
+
+        // Подтверждение поиска кнопкой или клавишей Enter
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+
+            if (!input.value.trim()) {
+                close();
+                clearResults();
+                return;
+            }
+
+            choose(entries[active]?.row);
         });
         list.addEventListener('mousedown', e => e.preventDefault());
         document.addEventListener('pointerdown', e => {
