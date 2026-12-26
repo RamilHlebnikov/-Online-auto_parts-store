@@ -1600,7 +1600,6 @@
     .products__price-current {
         font-size: clamp(15px, 4vw, 20px);
         line-height: 1.2;
-        color: var(--discount-color);
         white-space: nowrap;
     }
 
@@ -4567,4 +4566,109 @@
             font-size: 13px;
         }
     }
+}
+
+/* Взаимодействие уведомления Cookie с боковым меню */
+@media (width < 768px) {
+
+    /* Скрытие Cookie при открытии бокового меню */
+    body.side-menu-open .cookie__notifications,
+    body.drawer-dragging .cookie__notifications {
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+}
+
+/* Cookie на горизонтальных смартфонах с небольшой высотой экрана */
+@media (width < 768px) and (max-height: 450px) and (orientation: landscape) {
+
+    /* Временное скрытие нижней навигации */
+    body:has(#cookie-notifications:not([hidden]))
+    #headerActions.navigation-bottom {
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    /* Расположение уведомления Cookie */
+    .cookie__notifications,
+    body:has(.navigation-bottom) .cookie__notifications {
+        bottom: max(10px, env(safe-area-inset-bottom));
+
+        max-height: calc(100vh - 70px);
+        max-height: calc(
+            100dvh - 60px -
+            max(10px, env(safe-area-inset-bottom))
+        );
+
+        padding: 12px 15px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    /* Основное содержимое уведомления */
+    .cookie__content {
+        grid-template-columns: 24px minmax(0, 1fr);
+        column-gap: 10px;
+    }
+
+    /* Иконка Cookie */
+    .cookie__icon {
+        margin-top: 2px;
+        font-size: 24px;
+    }
+
+    /* Текст уведомления */
+    .cookie__text {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    /* Контейнер настроек */
+    .cookie__settings {
+        margin-top: 4px;
+    }
+
+    /* Кнопка открытия настроек */
+    .cookie__settings--toggle {
+        min-height: 28px;
+        margin-left: 34px;
+        padding: 3px 0;
+        font-size: 13px;
+    }
+
+    /* Основные кнопки уведомления */
+    .cookie__container--label {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        width: auto;
+        gap: 8px;
+        margin: 6px 0 0 34px;
+    }
+
+    /* Кнопки принятия и отклонения Cookie */
+    .cookie__accept,
+    .cookie__decline {
+        width: auto;
+        min-height: 38px;
+        font-size: 13px;
+    }
+
+    .cookie__accept {
+        padding: 8px 18px;
+    }
+
+    .cookie__decline {
+        padding: 8px 6px;
+    }
+
+    /* Кнопка сохранения настроек */
+    .cookie__save {
+        min-height: 40px;
+        margin-top: 10px;
+    }
+
 }

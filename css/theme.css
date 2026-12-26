@@ -775,10 +775,6 @@ html[data-theme="dark"] .products__card:hover {
     border-color: var(--primary-color);
 }
 
-html[data-theme="dark"] .products__price-current {
-    color: var(--discount-color);
-}
-
 html[data-theme="dark"] .search-hints,
 html[data-theme="dark"] .cart-toast {
     background: var(--bg-card, #252D3C);
