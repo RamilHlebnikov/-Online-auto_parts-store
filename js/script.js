@@ -918,6 +918,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    // Открытие модального окна через консоль для проверки адаптива
+    window.openCallbackModal = openCallbackModal;
 
     // Закрытие модального окна «Заказать звонок»
     const closeCallbackModal = () => {
@@ -1075,6 +1077,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const navMenu = document.querySelector('.top__bar--nav');
         const rightMenu = document.querySelector('.top__bar--right');
 
+        // Смартфоны и планшеты
+        const menuMedia = window.matchMedia('(width < 992px)');
+
+        // Только смартфоны
         const mobileMedia = window.matchMedia('(width < 768px)');
 
         if (menuToggle && navMenu && rightMenu) {
@@ -1109,14 +1115,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
             let isOpen = false;
 
-            // Перемещение ссылок в панель
+            // Перемещение ссылок в боковое меню
             const moveLinksIntoMenu = () => {
-                menuContent.appendChild(navMenu);
+
+                // Информация и сотрудничество на смартфонах
+                if (mobileMedia.matches) {
+                    menuContent.appendChild(navMenu);
+                }
+
+                // Остальные ссылки на смартфонах и планшетах
                 menuContent.appendChild(rightMenu);
             };
 
             // Возвращение ссылок на исходные места
             const restoreLinks = () => {
+
                 navPlaceholder.parentNode.insertBefore(
                     navMenu,
                     navPlaceholder.nextSibling
@@ -1131,7 +1144,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Открытие меню
             const openMenu = () => {
 
-                if (!mobileMedia.matches || isOpen) return;
+                if (!menuMedia.matches || isOpen) return;
 
                 isOpen = true;
 
@@ -1204,16 +1217,28 @@ document.addEventListener('DOMContentLoaded', () => {
             // Обработка изменения ширины экрана
             const handleResize = () => {
 
-                if (!mobileMedia.matches && isOpen) {
+                // Переход на десктопную версию
+                if (!menuMedia.matches) {
                     closeMenu();
+                    return;
+                }
+
+                // Обновление содержимого открытого меню
+                if (isOpen) {
+                    restoreLinks();
+                    moveLinksIntoMenu();
                 }
             };
 
-            if (mobileMedia.addEventListener) {
-                mobileMedia.addEventListener('change', handleResize);
-            } else {
-                mobileMedia.addListener(handleResize);
-            }
+            // Отслеживание переходов между адаптивами
+            [mobileMedia, menuMedia].forEach(media => {
+
+                if (media.addEventListener) {
+                    media.addEventListener('change', handleResize);
+                } else {
+                    media.addListener(handleResize);
+                }
+            });
         }
     }
 
@@ -1385,7 +1410,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const servicesArea = document.querySelector('.services');
 
         const mobileServices = window.matchMedia(
-            '(min-width: 320px) and (width < 768px)'
+            '(min-width: 320px) and (width < 992px)'
         );
 
         if (servicesArea) {
@@ -1699,7 +1724,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const body = document.body;
 
         const mobile = window.matchMedia(
-            '(min-width: 320px) and (width < 768px)'
+            '(min-width: 320px) and (width < 992px)'
         );
 
         if (!button) return;
@@ -1969,14 +1994,61 @@ document.addEventListener('DOMContentLoaded', () => {
             <button type="button" aria-label="Закрыть уведомление"></button>`;
         document.body.append(toast);
         let timer;
+        let toastAnimation = null;
 
+        // Плавное скрытие уведомления корзины
         function hideToast() {
+
             clearTimeout(timer);
-            toast.hidden = true;
+
+            if (toast.hidden || toastAnimation) return;
+
+            // Учитываем настройки уменьшения анимации
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                toast.hidden = true;
+                return;
+            }
+
+            // Расстояние до верхнего края экрана
+            const distance = toast.getBoundingClientRect().bottom + 20;
+
+            // Анимация исчезновения уведомления
+            toastAnimation = toast.animate(
+                [
+                    {
+                        transform: 'translate(-50%, 0)',
+                        opacity: 1
+                    },
+                    {
+                        transform: `translate(-50%, -${distance}px)`,
+                        opacity: 0
+                    }
+                ],
+                {
+                    duration: 350,
+                    easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                    fill: 'forwards'
+                }
+            );
+
+            // Полное скрытие после завершения анимации
+            toastAnimation.onfinish = () => {
+                toast.hidden = true;
+                toastAnimation.cancel();
+                toastAnimation = null;
+            };
         }
 
         function notify(item, ok) {
+
             clearTimeout(timer);
+
+            // Отмена предыдущей анимации исчезновения
+            if (toastAnimation) {
+                toastAnimation.onfinish = null;
+                toastAnimation.cancel();
+                toastAnimation = null;
+            }
             const photo = toast.querySelector('.cart-toast__photo');
             photo.innerHTML = `
                 <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
@@ -2307,7 +2379,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ).matches;
 
             const tablet = window.matchMedia(
-                '(min-width: 481px) and (width < 768px)'
+                '(480px < width < 992px)'
             ).matches;
 
             // Боковые отступы

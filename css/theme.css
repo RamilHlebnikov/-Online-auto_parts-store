@@ -462,12 +462,19 @@ html[data-theme="dark"] .modal__city--link {
     color: var(--text-main);
 }
 
-html[data-theme="dark"] .modal__city--link-active {
+html[data-theme="dark"] .modal__city--link:hover,
+html[data-theme="dark"] .modal__city--link:focus-visible {
+    background-color: var(--bg-input, #374359);
     color: var(--primary);
 }
 
-html[data-theme="dark"] .modal__city--link:hover {
-    color: var(--primary-hover);
+html[data-theme="dark"] .modal__city--link:focus-visible {
+    font-weight: 700;
+}
+
+html[data-theme="dark"] .modal__city--link-active {
+    color: var(--primary);
+    font-weight: 700;
 }
 
 html[data-theme="dark"] .modal__city--list::-webkit-scrollbar-track {
@@ -796,4 +803,14 @@ html[data-theme="dark"] .cart-toast strong {
 
 html[data-theme="dark"] #headerActions.navigation-bottom {
     border: 1px solid var(--border-color);
+}
+
+html[data-theme="dark"] .modal__city {
+    border: 1px solid var(--border-color);
+}
+
+html[data-theme="dark"] .footer__link-active,
+html[data-theme="dark"] .footer__link-active:hover {
+    color: var(--discount);
+    text-decoration: none;
 }

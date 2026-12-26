@@ -408,6 +408,12 @@ html {
     visibility: visible;
 }
 
+.top__bar--list > li:last-child .top__bar--link::after {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
 .top__bar--link:hover {
     opacity: 0.8;
 }
@@ -826,6 +832,12 @@ html {
 .header__action:hover::before {
     opacity: 1;
     visibility: visible;
+}
+
+.header__action:last-child::before {
+    left: auto;
+    right: 0;
+    transform: none;
 }
 
 .header__action:not(:last-child)::after {
@@ -1436,6 +1448,18 @@ html {
     right: -20px;
 }
 
+.services__arrow--right::before {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
+.services__arrow--left::before {
+    left: 0;
+    right: auto;
+    transform: none;
+}
+
 .services__arrow svg {
     display: block;
     width: 10px;
@@ -1779,6 +1803,12 @@ html {
     visibility: visible;
 }
 
+.products__btn-icon:last-child::after {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
 .products__more {
     display: flex;
     justify-content: center;
@@ -1852,6 +1882,18 @@ html {
 
 .footer__link:hover {
     color: var(--primary-color);
+}
+
+/* Активная ссылка текущей страницы */
+.footer__link-active {
+    color: var(--discount-color);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.footer__link-active:hover {
+    color: var(--discount-color);
+    text-decoration: none;
 }
 
 .footer__contact-info {
@@ -2073,6 +2115,12 @@ html {
     visibility: visible;
 }
 
+.footer__social-link:last-child::after {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
 .footer__bottom {
     display: flex;
     justify-content: flex-start;
@@ -2213,34 +2261,58 @@ html {
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 2px;
     max-height: 250px;
     overflow-y: auto;
 }
 
+.modal__city--item {
+    width: 100%;
+}
+
 .modal__city--link {
-    display: inline-block;
-    background: none;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    background-color: transparent;
     border: none;
-    padding: 0;
+    border-radius: 6px;
     font-size: 14px;
     font-weight: 500;
+    line-height: 20px;
     color: var(--dark-blue-color);
     font-family: var(--font-family-Roboto);
     cursor: pointer;
     text-align: left;
-    transition: color var(--transition);
-    width: 100%;
     text-decoration: none;
+    transition: background-color var(--transition),
+                color var(--transition);
 }
 
-.modal__city--link:hover {
+.modal__city--link:hover,
+.modal__city--link:focus-visible {
+    background-color: var(--background-light-color, #F4F5FA);
     color: var(--primary-color);
+}
+
+.modal__city--link:focus-visible {
+    outline: none;
+    box-shadow: none;
+    font-weight: 700;
 }
 
 .modal__city--link-active {
     color: var(--primary-color);
     font-weight: 700;
+}
+
+@media (forced-colors: active) {
+    .modal__city--link:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
 }
 
 .modal__city--list::-webkit-scrollbar {
