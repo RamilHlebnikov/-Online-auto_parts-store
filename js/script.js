@@ -1985,7 +1985,11 @@ document.addEventListener('DOMContentLoaded', () => {
         function notify(item, ok) {
             clearTimeout(timer);
             const photo = toast.querySelector('.cart-toast__photo');
-            photo.innerHTML = '<i class="bx bx-cart"></i>';
+            photo.innerHTML = `
+                <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                    <use href="#icon-cart"></use>
+                </svg>
+            `;
             if (item.image) {
                 const img = new Image();
                 img.alt = '';
