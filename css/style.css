@@ -2255,61 +2255,77 @@ html {
     color: var(--secondary-color);
 }
 
-.modal__city--list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+/* Список городов */
+.modal__city .modal__city--list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    list-style: none;
+    width: calc(100% + 40px);
     max-height: 250px;
+    min-height: 0;
+    margin: 0 -20px;
+    padding: 0;
+    gap: 0;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
 }
 
+/* Элемент списка городов */
 .modal__city--item {
     width: 100%;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
 }
 
-.modal__city--link {
+/* Название города */
+.modal__city .modal__city--link {
     display: flex;
     align-items: center;
     width: 100%;
-    padding: 10px 14px;
-    box-sizing: border-box;
+    min-height: 40px;
+    padding: 10px 20px;
     background-color: transparent;
     border: none;
-    border-radius: 6px;
+    border-radius: 0;
+    font-family: var(--font-family-Roboto);
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
     color: var(--dark-blue-color);
-    font-family: var(--font-family-Roboto);
-    cursor: pointer;
     text-align: left;
     text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
     transition: background-color var(--transition),
                 color var(--transition);
 }
 
-.modal__city--link:hover,
-.modal__city--link:focus-visible {
-    background-color: var(--background-light-color, #F4F5FA);
+/* Наведение и перемещение с клавиатуры */
+.modal__city .modal__city--link:hover,
+.modal__city .modal__city--link:focus-visible {
+    background-color: var(--background-light-color);
     color: var(--primary-color);
 }
 
-.modal__city--link:focus-visible {
+/* Фокус с клавиатуры */
+.modal__city .modal__city--link:focus-visible {
     outline: none;
     box-shadow: none;
-    font-weight: 700;
 }
 
-.modal__city--link-active {
+/* Выбранный город */
+.modal__city .modal__city--link-active {
     color: var(--primary-color);
     font-weight: 700;
 }
 
+/* Режим повышенной контрастности */
 @media (forced-colors: active) {
-    .modal__city--link:focus-visible {
+    .modal__city .modal__city--link:focus-visible {
         outline: 2px solid Highlight;
         outline-offset: -2px;
     }

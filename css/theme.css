@@ -468,10 +468,6 @@ html[data-theme="dark"] .modal__city--link:focus-visible {
     color: var(--primary);
 }
 
-html[data-theme="dark"] .modal__city--link:focus-visible {
-    font-weight: 700;
-}
-
 html[data-theme="dark"] .modal__city--link-active {
     color: var(--primary);
     font-weight: 700;
