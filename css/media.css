@@ -4672,3 +4672,39 @@
     }
 
 }
+
+/* Выравнивание элементов уведомления Cookie */
+@media (481px <= width < 768px) {
+
+    .cookie__settings {
+        width: auto;
+        margin: 8px 0 0 40px;
+    }
+
+    .cookie__settings--toggle {
+        margin-left: 0;
+    }
+
+    .cookie__container--label {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        width: auto;
+        margin: 16px 0 0 40px;
+    }
+
+    /* Горизонтальные смартфоны с небольшой высотой экрана */
+    @media (max-height: 450px) {
+
+        .cookie__settings {
+            margin: 4px 0 0 34px;
+        }
+
+        .cookie__container--label {
+            margin: 12px 0 0 34px;
+            gap: 8px 16px;
+        }
+    }
+}
