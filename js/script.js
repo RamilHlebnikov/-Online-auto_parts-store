@@ -1075,9 +1075,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const navMenu = document.querySelector('.top__bar--nav');
         const rightMenu = document.querySelector('.top__bar--right');
 
-        const mobileMedia = window.matchMedia(
-            '(min-width: 320px) and (max-width: 480px)'
-        );
+        const mobileMedia = window.matchMedia('(width < 768px)');
 
         if (menuToggle && navMenu && rightMenu) {
 
@@ -1110,7 +1108,6 @@ document.addEventListener('DOMContentLoaded', () => {
             rightMenu.parentNode.insertBefore(rightPlaceholder, rightMenu);
 
             let isOpen = false;
-            let previousOverflow = '';
 
             // Перемещение ссылок в панель
             const moveLinksIntoMenu = () => {
@@ -1138,8 +1135,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 isOpen = true;
 
-                previousOverflow = document.body.style.overflow;
-
                 moveLinksIntoMenu();
 
                 sideMenu.inert = false;
@@ -1151,7 +1146,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 menuToggle.setAttribute('aria-expanded', 'true');
 
-                document.body.style.overflow = 'hidden';
                 document.body.classList.add('side-menu-open');
             };
 
@@ -1170,13 +1164,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 menuToggle.setAttribute('aria-expanded', 'false');
 
-                document.body.style.overflow = previousOverflow;
                 document.body.classList.remove('side-menu-open');
 
                 restoreLinks();
             };
 
-            // Кнопка открытия
+            // Кнопка открытия и закрытия меню
             menuToggle.addEventListener('click', (e) => {
 
                 e.preventDefault();
@@ -1392,7 +1385,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const servicesArea = document.querySelector('.services');
 
         const mobileServices = window.matchMedia(
-            '(min-width: 320px) and (max-width: 480px)'
+            '(min-width: 320px) and (width < 768px)'
         );
 
         if (servicesArea) {
@@ -1706,7 +1699,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const body = document.body;
 
         const mobile = window.matchMedia(
-            '(min-width: 320px) and (max-width: 480px)'
+            '(min-width: 320px) and (width < 768px)'
         );
 
         if (!button) return;
@@ -2292,40 +2285,88 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Расположение выпадающего списка
         function place() {
+
             if (list.hidden) return;
 
             const rect = form.getBoundingClientRect();
 
-            const bottom = window.visualViewport
-                ? visualViewport.height + visualViewport.offsetTop
+            const viewport = window.visualViewport;
+
+            const viewportBottom = viewport
+                ? viewport.height + viewport.offsetTop
                 : window.innerHeight;
 
-            const mobile = window.innerWidth <= 480;
+            const viewportTop = viewport
+                ? viewport.offsetTop
+                : 0;
 
+            const screenWidth = document.documentElement.clientWidth;
+
+            const mobile = window.matchMedia(
+                '(max-width: 480px)'
+            ).matches;
+
+            const tablet = window.matchMedia(
+                '(min-width: 481px) and (width < 768px)'
+            ).matches;
+
+            // Боковые отступы
+            const offset = tablet ? 20 : 15;
+
+            // Ширина выпадающего списка
             const width = mobile
-                ? window.innerWidth - 30
-                : Math.min(rect.width, window.innerWidth - 30);
+                ? screenWidth - offset * 2
+                : Math.min(
+                    rect.width,
+                    screenWidth - offset * 2
+                );
+
+            // Положение списка по горизонтали
+            const left = mobile
+                ? offset
+                : Math.max(
+                    offset,
+                    Math.min(
+                        rect.left,
+                        screenWidth - width - offset
+                    )
+                );
 
             list.style.width = width + 'px';
+            list.style.left = left + 'px';
 
-            list.style.left = (
-                mobile
-                    ? 15
-                    : Math.max(
-                        15,
-                        Math.min(
-                            rect.left,
-                            window.innerWidth - width - 15
-                        )
-                    )
-            ) + 'px';
+            // Расстояние между поиском и результатами
+            const gap = 6;
 
-            list.style.top = rect.bottom + 6 + 'px';
+            // Нижняя граница доступной области
+            let bottom = viewportBottom - 14;
 
-            list.style.maxHeight = Math.max(
-                0,
-                Math.min(350, bottom - rect.bottom - 20)
-            ) + 'px';
+                // Учитываем нижнюю навигацию
+            const nav = document.querySelector('#headerActions.navigation-bottom');
+
+            if ((mobile || tablet) && nav) {
+                const navRect = nav.getBoundingClientRect();
+
+                if (navRect.height > 0 && navRect.top > rect.bottom) {
+                    bottom = Math.min(bottom, navRect.top - 10);
+                }
+            }
+
+            // Выбираем сторону с достаточным местом
+            const below = bottom - rect.bottom - gap;
+            const above = rect.top - viewportTop - gap - 10;
+            const showAbove = (mobile || tablet) && below < 120 && above > below;
+            const available = showAbove ? above : below;
+
+            // Максимальная высота выпадающего списка
+            list.style.maxHeight = Math.max(0, Math.min(350, available)) + 'px';
+
+            // Вертикальное расположение списка
+            const top = showAbove
+                ? rect.top - gap - list.offsetHeight
+                : rect.bottom + gap;
+
+            list.style.top = top + 'px';
         }
 
         // Создание группы поисковых подсказок

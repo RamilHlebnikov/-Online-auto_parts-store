@@ -11,7 +11,7 @@
 
     // Мобильная ширина экрана
     const mobileMedia = window.matchMedia(
-        '(min-width: 320px) and (max-width: 480px)'
+        '(min-width: 320px) and (width < 768px)'
     );
 
     // Минимальное расстояние свайпа внутри навигации

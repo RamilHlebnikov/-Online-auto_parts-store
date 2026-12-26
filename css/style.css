@@ -3089,3 +3089,10 @@ html[data-theme="dark"] .floating-controls .theme-switcher__icon--sun {
         transform: none;
     }
 }
+
+html.modal-scroll-locked,
+html:has(#city-modal.modal__overlay--active),
+html:has(#callback-modal.modal__overlay--active) {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
