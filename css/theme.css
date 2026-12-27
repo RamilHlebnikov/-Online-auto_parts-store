@@ -248,21 +248,18 @@ html[data-theme="dark"] .services__arrow:disabled {
     opacity: 0.4;
 }
 
-/* Кнопки фильтрации товаров */
 html[data-theme="dark"] .products__filter-btn {
     background-color: transparent;
     border-color: var(--white-color);
     color: var(--white-color);
 }
 
-/* Активная кнопка фильтрации */
 html[data-theme="dark"] .products__filter-btn--active {
     background-color: var(--primary);
     border-color: var(--primary);
     color: var(--white-color);
 }
 
-/* Наведение на кнопки фильтрации */
 @media (hover: hover) and (pointer: fine) {
     html[data-theme="dark"] .products__filter-btn:not(.products__filter-btn--active):hover {
         background-color: var(--primary);
@@ -277,19 +274,16 @@ html[data-theme="dark"] .products__filter-btn--active {
     }
 }
 
-/* Нажатие на кнопку фильтрации */
 html[data-theme="dark"] .products__filter-btn:active {
     background-color: var(--primary-hover);
     border-color: var(--primary-hover);
     color: var(--white-color);
 }
 
-/* Количество найденных товаров */
 html[data-theme="dark"] .products__results-text {
     color: var(--text-main);
 }
 
-/* Кнопка сброса поиска */
 html[data-theme="dark"] .products__results-reset {
     color: #80BFFF;
 }
@@ -809,4 +803,62 @@ html[data-theme="dark"] .footer__link-active,
 html[data-theme="dark"] .footer__link-active:hover {
     color: var(--discount);
     text-decoration: none;
+}
+
+html[data-theme="dark"] .favorites.products {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .favorites__status {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .empty-state__fill {
+    fill: var(--bg-body, #1B202C);
+}
+
+html[data-theme="dark"] .empty-state__stroke {
+    stroke: var(--bg-body, #1B202C);
+}
+
+html[data-theme="dark"] .favorites__empty--title {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .favorites__empty--text {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .favorites .favorites__empty--btn {
+    background-color: #005BB9;
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] .favorites .favorites__empty--btn:hover {
+    background-color: #004A99;
+}
+
+html[data-theme="dark"] .favorites .products__image--missing::before {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .products__btn-icon[aria-pressed="true"][aria-label*="избран"] {
+    color: #005BB9;
+}
+
+html[data-theme="dark"] .products__btn-icon[aria-pressed="true"][aria-label*="избран"] svg path {
+    fill: #005BB9 !important;
+}
+
+html[data-theme="dark"] .header__actions .header__action[aria-current="page"] {
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .header__actions .header__action[aria-current="page"] .header__action--icon,
+html[data-theme="dark"] .header__actions .header__action[aria-current="page"] .header__action--text {
+    color: inherit;
+}
+
+html[data-theme="dark"] #headerActions .header__action[aria-current="page"] .header__action--icon path[fill="currentColor"] {
+    fill: currentColor;
 }

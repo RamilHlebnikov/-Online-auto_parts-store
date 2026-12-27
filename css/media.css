@@ -1715,11 +1715,7 @@
         grid-template-columns: minmax(0, 1fr);
         gap: 25px;
         width: 100%;
-        margin-bottom: calc(
-            var(--navigation-height) +
-            var(--navigation-bottom) -
-            30px
-        );
+        margin-bottom: 30px;
     }
 
     /* Колонки подвала */
@@ -2006,6 +2002,15 @@
         background-color: var(--dark-blue-color);
         border-top: 1px solid rgba(255, 255, 255, 0.1);
         box-sizing: border-box;
+    }
+
+    /* Пространство под нижнюю мобильную навигацию */
+    body:has(.navigation-bottom) .footer__bottom {
+        padding-bottom: calc(
+            var(--navigation-height) +
+            var(--navigation-bottom) +
+            20px
+        );
     }
 
     /* Авторские права */
@@ -2756,29 +2761,15 @@
 
 /* Горизонтальные смартфоны и небольшие планшеты */
 @media (min-width: 481px) and (width < 768px) {
-    * {
-        box-sizing: border-box;
-    }
-
     /* Общие настройки */
-    html,
     body {
-        width: 100%;
-        max-width: 100%;
-        overflow-x: clip;
+        --drawer-width: min(65vw, 380px);
+        --navigation-offset: 20px;
     }
 
-    body {
-        min-height: 100vh;
-        min-height: 100dvh;
-
-        --drawer-width: min(65vw, 380px);
-        --drawer-shift: 0px;
-        --drawer-time: 280ms;
-
-        --navigation-height: 64px;
-        --navigation-offset: 20px;
-        --navigation-bottom: max(15px, env(safe-area-inset-bottom));
+    /* Расположение плавающей панели */
+    body > .floating-controls {
+        right: 20px;
     }
 
     /* Размер механизма загрузки */
@@ -10024,5 +10015,187 @@
             right: 20px;
             bottom: 20px;
         }
+    }
+}
+
+/* Страница избранного (от 1200px до 1399px) */
+@media (1200px <= width < 1400px) {
+    .favorites.products {
+        padding-top: 35px;
+        padding-bottom: 50px;
+    }
+}
+
+/* Страница избранного (от 992px до 1199px) */
+@media (992px <= width < 1200px) {
+    .favorites.products {
+        padding-top: 30px;
+        padding-bottom: 45px;
+    }
+
+    .favorites__empty--icon {
+        width: 140px;
+        height: 140px;
+    }
+
+    .favorites__empty--title {
+        font-size: 24px;
+    }
+}
+
+/* Страница избранного (от 768px до 991px) */
+@media (768px <= width < 992px) {
+    .favorites.products {
+        padding-top: 30px;
+        padding-bottom: 40px;
+    }
+
+    .favorites__empty {
+        min-height: clamp(340px, 52dvh, 500px);
+    }
+
+    .favorites__empty--icon {
+        width: 134px;
+        height: 134px;
+        margin-bottom: 14px;
+    }
+
+    .favorites__empty--title {
+        font-size: 23px;
+    }
+
+    .favorites__empty--text {
+        max-width: 360px;
+        margin: 10px 0 24px;
+        font-size: 15px;
+    }
+
+    .favorites .favorites__empty--btn {
+        min-height: 46px;
+        padding: 12px 26px;
+        font-size: 15px;
+    }
+}
+
+/* Страница избранного (от 481px до 767px) */
+@media (481px <= width < 768px) {
+    .favorites.products {
+        padding-top: 24px;
+        padding-bottom: 35px;
+    }
+
+    .favorites__empty {
+        min-height: 340px;
+    }
+
+    .favorites__empty--icon {
+        width: 124px;
+        height: 124px;
+        margin-bottom: 12px;
+    }
+
+    .favorites__empty--title {
+        font-size: 22px;
+    }
+
+    .favorites__empty--text {
+        max-width: 340px;
+        margin: 10px 0 22px;
+        font-size: 15px;
+    }
+
+    .favorites .favorites__empty--btn {
+        min-height: 44px;
+        padding: 10px 24px;
+        font-size: 15px;
+    }
+
+    .favorites .products__actions {
+        gap: 6px;
+    }
+}
+
+/* Страница избранного (до 480px) */
+@media (width < 481px) {
+    .favorites.products {
+        padding-top: 24px;
+        padding-bottom: 30px;
+    }
+
+    .favorites__status {
+        font-size: 14px;
+    }
+
+    .favorites__empty {
+        min-height: clamp(350px, 52dvh, 500px);
+    }
+
+    .favorites__empty--icon {
+        width: 120px;
+        height: 120px;
+        margin-bottom: 12px;
+    }
+
+    .favorites__empty--title {
+        font-size: 20px;
+    }
+
+    .favorites__empty--text {
+        max-width: 300px;
+        margin: 10px 0 22px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .favorites .favorites__empty--btn {
+        min-height: 44px;
+        padding: 10px 22px;
+        font-size: 14px;
+    }
+
+    .favorites .products__actions {
+        gap: 6px;
+    }
+}
+
+/* Страница избранного (до 365px) */
+@media (width < 366px) {
+    .favorites__empty--icon {
+        width: 110px;
+        height: 110px;
+    }
+
+    .favorites__empty--title {
+        font-size: 19px;
+    }
+
+    .favorites .products__btn-buy svg {
+        display: none;
+    }
+}
+
+/* Нижняя часть шапки на странице избранного */
+@media (width >= 1400px) {
+    .header__bottom--wrapper:has(> #favoritesSearch) {
+        min-height: 57px;
+        align-items: center;
+    }
+
+    .header__bottom--wrapper > #favoritesSearch {
+        margin-right: 15px;
+    }
+}
+
+/* Ограничение высоты уведомления Cookie */
+@media (768px <= width < 992px), (width >= 1400px) {
+    .cookie__notifications {
+        bottom: max(16px, env(safe-area-inset-bottom));
+        max-height: calc(100vh - 32px);
+        max-height: calc(
+            100dvh - 16px -
+            max(16px, env(safe-area-inset-bottom))
+        );
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 }

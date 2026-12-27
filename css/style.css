@@ -3184,3 +3184,201 @@ html:has(#callback-modal.modal__overlay--active) {
     overflow: hidden;
     overscroll-behavior: none;
 }
+
+.favorites.products {
+    padding-top: 40px;
+    padding-bottom: 60px;
+    font-family: var(--font-family-Roboto);
+    color: var(--dark-blue-color);
+}
+
+.favorites [hidden] {
+    display: none !important;
+}
+
+/* Визуально скрытый заголовок страницы */
+
+.favorites .favorites__header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Состояние загрузки */
+
+.favorites__status {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--secondary-color);
+}
+
+.favorites__status:not(:empty) {
+    margin-bottom: 20px;
+}
+
+/* Пустое избранное */
+
+.favorites__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(350px, 56dvh, 590px);
+    text-align: center;
+}
+
+/* SVG-иллюстрация */
+
+.favorites__empty--icon {
+    display: block;
+    flex-shrink: 0;
+    width: 200px;
+    height: 200px;
+    margin-bottom: 8px;
+}
+
+/* Внутренние элементы SVG избранного и корзины */
+
+.empty-state__fill {
+    fill: #FFFFFF;
+    transition: fill var(--transition);
+}
+
+.empty-state__stroke {
+    stroke: #FFFFFF;
+    transition: stroke var(--transition);
+}
+
+/* Заголовок пустого избранного */
+
+.favorites__empty--title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--dark-blue-color);
+    text-wrap: balance;
+}
+
+/* Описание */
+
+.favorites__empty--text {
+    max-width: 390px;
+    margin: 12px 0 26px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #53657A;
+    text-wrap: balance;
+}
+
+/* Кнопка перехода в каталог */
+
+.favorites .favorites__empty--btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    max-width: 100%;
+    padding: 12px 28px;
+    box-sizing: border-box;
+    background-color: var(--primary-color);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: var(--font-family-Roboto);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background-color var(--transition);
+}
+
+.favorites .favorites__empty--btn:hover {
+    background-color: #004A99;
+}
+
+.favorites .favorites__empty--btn:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 4px;
+}
+
+/* Список избранных товаров */
+
+.favorites__products {
+    width: 100%;
+    min-width: 0;
+}
+
+.favorites .products__grid {
+    min-width: 0;
+}
+
+.favorites .products__card {
+    min-width: 0;
+}
+
+.favorites .products__title {
+    overflow-wrap: anywhere;
+}
+
+.favorites .products__price-wrap {
+    flex-wrap: wrap;
+}
+
+/* Отсутствующее изображение товара */
+
+.favorites .products__image--missing::before {
+    content: "Фото пока нет";
+    font-size: 13px;
+    font-weight: 400;
+    color: #53657A;
+}
+
+/* Активная кнопка избранного в карточке товара */
+
+.products__btn-icon[aria-pressed="true"][aria-label*="избран"] {
+    color: #005BB9;
+}
+
+.products__btn-icon[aria-pressed="true"][aria-label*="избран"] svg path {
+    fill: #005BB9 !important;
+}
+
+/* Положение подсказки кнопки избранного */
+
+.products__actions .products__btn-icon[aria-pressed]::after {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
+/* Активная страница в шапке */
+
+.header__actions .header__action[aria-current="page"] {
+    color: var(--primary-color);
+}
+
+.header__actions .header__action[aria-current="page"] .header__action--icon,
+.header__actions .header__action[aria-current="page"] .header__action--text {
+    color: inherit;
+}
+
+/* Поиск на странице избранного */
+
+.header__bottom--wrapper > #favoritesSearch {
+    grid-column: 1 / 3;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+}
