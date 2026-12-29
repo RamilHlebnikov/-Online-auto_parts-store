@@ -838,10 +838,6 @@ html[data-theme="dark"] .favorites .favorites__empty--btn:hover {
     background-color: #004A99;
 }
 
-html[data-theme="dark"] .favorites .products__image--missing::before {
-    color: var(--text-secondary);
-}
-
 html[data-theme="dark"] .products__btn-icon[aria-pressed="true"][aria-label*="избран"] {
     color: #005BB9;
 }

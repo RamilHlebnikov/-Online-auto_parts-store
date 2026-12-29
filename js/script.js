@@ -3022,23 +3022,7 @@ async function refreshFavorites() {
 
             // Исправление путей к изображениям
             card.querySelectorAll('img[src]').forEach(img => {
-
-                img.src = new URL(
-                    img.getAttribute('src'),
-                    home
-                ).href;
-
-                // Отсутствующее изображение
-                img.onerror = () => {
-
-                    img.hidden = true;
-
-                    img.closest(
-                        '.products__image'
-                    )?.classList.add(
-                        'products__image--missing'
-                    );
-                };
+                img.src = new URL(img.getAttribute('src'), home).href;
             });
 
             // Исправление ссылок внутри карточек

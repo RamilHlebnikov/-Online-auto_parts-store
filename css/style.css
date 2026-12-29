@@ -3185,11 +3185,37 @@ html:has(#callback-modal.modal__overlay--active) {
     overscroll-behavior: none;
 }
 
+/* Расположение подвала на странице избранного */
+body:has(> main.favorites) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+body:has(> main.favorites) > .header__sticky,
+body:has(> main.favorites) > .footer {
+    flex-shrink: 0;
+}
+
 .favorites.products {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
     padding-top: 40px;
     padding-bottom: 60px;
     font-family: var(--font-family-Roboto);
     color: var(--dark-blue-color);
+}
+
+.favorites.products > .container {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+}
+
+.favorites .favorites__empty {
+    flex: 1 0 auto;
 }
 
 .favorites [hidden] {
@@ -3333,15 +3359,6 @@ html:has(#callback-modal.modal__overlay--active) {
 
 .favorites .products__price-wrap {
     flex-wrap: wrap;
-}
-
-/* Отсутствующее изображение товара */
-
-.favorites .products__image--missing::before {
-    content: "Фото пока нет";
-    font-size: 13px;
-    font-weight: 400;
-    color: #53657A;
 }
 
 /* Активная кнопка избранного в карточке товара */

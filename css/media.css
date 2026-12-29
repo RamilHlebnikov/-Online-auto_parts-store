@@ -1779,31 +1779,6 @@
         text-transform: none;
     }
 
-    /* Способы оплаты */
-    .footer__payments {
-        flex-wrap: wrap;
-    }
-
-    /* Иконки платёжных систем */
-    .footer__payments .footer__payment--icon {
-        width: auto !important;
-        max-width: none;
-        margin: 0 !important;
-        object-fit: contain !important;
-        flex-shrink: 0;
-    }
-
-    /* Размеры иконок Visa и Mastercard */
-    .footer__payments .footer__payment--icon[alt="Visa"],
-    .footer__payments .footer__payment--icon[alt="MasterCard"] {
-        height: 38px !important;
-    }
-
-    /* Размер иконки Мир */
-    .footer__payments .footer__payment--icon[alt="МИР"] {
-        height: 24px !important;
-    }
-
     /* Контактная информация */
     .footer__info-grid {
         display: grid;
@@ -3785,12 +3760,6 @@
         font-size: 15px;
     }
 
-    /* Способы оплаты */
-    .footer__payments {
-        gap: 10px !important;
-        flex-wrap: wrap;
-    }
-
     /* Контактная информация */
     .footer__info-grid {
         grid-column: 2;
@@ -3818,10 +3787,6 @@
     .footer__contact-info p {
         font-size: 14px;
         line-height: 1.5;
-    }
-
-    .footer__info-block:nth-child(2) {
-        margin-top: 25px;
     }
 
     /* Обратная связь */
@@ -4179,15 +4144,9 @@
         font-weight: 500;
     }
 
-    /* Контейнер настроек Cookie */
-    .cookie__settings {
-        margin-top: 8px;
-    }
-
     /* Кнопка открытия настроек */
     .cookie__settings--toggle {
         min-height: 34px;
-        margin-left: 40px;
         font-size: 14px;
         font-weight: 500;
     }
@@ -4246,17 +4205,6 @@
         font-weight: 500;
     }
 
-    /* Основные кнопки уведомления */
-    .cookie__container--label {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        width: auto;
-        margin: 15px 0 0 40px;
-    }
-
     /* Кнопка принятия всех Cookie */
     .cookie__accept {
         width: auto;
@@ -4302,13 +4250,8 @@
             line-height: 1.4;
         }
 
-        .cookie__settings {
-            margin-top: 4px;
-        }
-
         .cookie__settings--toggle {
             min-height: 30px;
-            margin-left: 34px;
             font-size: 13px;
         }
 
@@ -4336,10 +4279,6 @@
         .cookie__save {
             min-height: 40px;
             margin-top: 12px;
-        }
-
-        .cookie__container--label {
-            margin: 8px 0 0 34px;
         }
 
         .cookie__accept,
@@ -6207,40 +6146,6 @@
         font-weight: 500;
         color: var(--white-color);
         text-transform: none;
-    }
-
-    /* Способы оплаты */
-    .footer__payments {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        flex-wrap: wrap;
-        gap: 10px !important;
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    /* Иконки платёжных систем */
-    .footer__payments .footer__payment--icon {
-        display: block !important;
-        width: auto !important;
-        max-width: none;
-        height: 32px !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        object-fit: contain !important;
-        border-radius: 4px;
-        flex-shrink: 0;
-    }
-
-    .footer__payments .footer__payment--icon[alt="Visa"],
-    .footer__payments .footer__payment--icon[alt="MasterCard"] {
-        height: 38px !important;
-    }
-
-    .footer__payments .footer__payment--icon[alt="МИР"] {
-        height: 24px !important;
     }
 
     /* Нижний ряд основного содержимого подвала */
@@ -8336,18 +8241,6 @@
         text-transform: none;
     }
 
-    /* Платёжные системы */
-    .footer__payments {
-        flex-wrap: wrap;
-        gap: 10px !important;
-    }
-
-    .footer__payments .footer__payment--icon {
-        max-width: none;
-        margin: 0 !important;
-        object-fit: contain !important;
-    }
-
     /* Контакты и адрес */
     .footer__info-grid {
         display: grid;
@@ -9949,8 +9842,8 @@
     }
 
     /* Переключатель темы и кнопка прокрутки вверх */
-    .floating-controls {
-        right: 25px;
+    body > .floating-controls {
+        right: max(30px, calc((100% - 1353px) / 2 + 30px));
         bottom: 25px;
     }
 
@@ -10011,8 +9904,7 @@
             overscroll-behavior: contain;
         }
 
-        .floating-controls {
-            right: 20px;
+        body > .floating-controls {
             bottom: 20px;
         }
     }
@@ -10169,9 +10061,6 @@
         font-size: 19px;
     }
 
-    .favorites .products__btn-buy svg {
-        display: none;
-    }
 }
 
 /* Нижняя часть шапки на странице избранного */
@@ -10197,5 +10086,23 @@
         );
         overflow-y: auto;
         overscroll-behavior: contain;
+    }
+}
+
+/* Платёжные системы в подвале */
+@media (320px <= width < 1200px) {
+    .footer__payments {
+        flex-wrap: wrap;
+    }
+
+    .footer__payments .footer__payment--icon {
+        max-width: none;
+        margin: 0;
+    }
+}
+
+@media (320px <= width < 992px) {
+    .footer__payments .footer__payment--icon {
+        flex-shrink: 0;
     }
 }
