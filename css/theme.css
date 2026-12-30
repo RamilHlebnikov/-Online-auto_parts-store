@@ -607,7 +607,8 @@ html[data-theme="dark"] .cookie__decline:hover {
 html[data-theme="dark"] i.bx:not(
     .header__max i,
     .cookie__icon,
-    .floating-controls i
+    .floating-controls i,
+    .cart__layout i
 ) {
     color: var(--white-color);
 }
@@ -768,8 +769,16 @@ html[data-theme="dark"] .products__card {
     box-shadow: var(--shadow-card);
 }
 
-html[data-theme="dark"] .products__card:hover {
-    border-color: var(--primary-color);
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme="dark"] .products__card:hover {
+        border-color: var(--primary-color);
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    html[data-theme="dark"] .products__card.is-active {
+        border-color: var(--primary-color);
+    }
 }
 
 html[data-theme="dark"] .search-hints,
@@ -829,12 +838,12 @@ html[data-theme="dark"] .favorites__empty--text {
     color: var(--text-secondary);
 }
 
-html[data-theme="dark"] .favorites .favorites__empty--btn {
+html[data-theme="dark"] :is(.favorites, .cart) .favorites__empty--btn {
     background-color: #005BB9;
     color: #FFFFFF;
 }
 
-html[data-theme="dark"] .favorites .favorites__empty--btn:hover {
+html[data-theme="dark"] :is(.favorites, .cart) .favorites__empty--btn:hover {
     background-color: #004A99;
 }
 
@@ -857,4 +866,312 @@ html[data-theme="dark"] .header__actions .header__action[aria-current="page"] .h
 
 html[data-theme="dark"] #headerActions .header__action[aria-current="page"] .header__action--icon path[fill="currentColor"] {
     fill: currentColor;
+}
+
+html[data-theme="dark"] .cart {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart:has(.cart__layout:not([hidden])) {
+    background-color: var(--bg-body);
+}
+
+html[data-theme="dark"] .cart__status {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .cart__layout {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__toolbar,
+html[data-theme="dark"] .cart__products,
+html[data-theme="dark"] .cart__summary {
+    background-color: var(--bg-card);
+    box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .cart__select-text {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__checkbox {
+    background-color: var(--bg-input);
+    border-color: var(--border-light);
+}
+
+html[data-theme="dark"] .cart__checkbox:hover {
+    border-color: var(--primary);
+}
+
+html[data-theme="dark"] .cart__checkbox:checked,
+html[data-theme="dark"] .cart__checkbox:indeterminate {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+html[data-theme="dark"] .cart__share,
+html[data-theme="dark"] .cart__remove-selected {
+    background-color: transparent;
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__share i,
+html[data-theme="dark"] .cart__share span,
+html[data-theme="dark"] .cart__remove-selected i,
+html[data-theme="dark"] .cart__item-remove i,
+html[data-theme="dark"] .cart__quantity-btn i {
+    color: inherit;
+    transition: none;
+}
+
+html[data-theme="dark"] .cart__share i::before,
+html[data-theme="dark"] .cart__remove-selected i::before,
+html[data-theme="dark"] .cart__item-remove i::before,
+html[data-theme="dark"] .cart__quantity-btn i::before {
+    color: inherit;
+}
+
+html[data-theme="dark"] .cart__share:hover:not(:disabled) {
+    background-color: transparent;
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .cart__remove-selected:hover:not(:disabled) {
+    background-color: transparent;
+    color: #FF6B6B;
+}
+
+html[data-theme="dark"] .cart__products-header {
+    background-color: transparent;
+    border-bottom-color: var(--border-color);
+}
+
+html[data-theme="dark"] .cart__products-title {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__products-count {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .cart__item {
+    border-bottom-color: var(--border-color);
+}
+
+html[data-theme="dark"] .cart__item-image {
+    background-color: var(--bg-input);
+}
+
+html[data-theme="dark"] .cart__item-title {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__item-article,
+html[data-theme="dark"] .cart__item-sku {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .cart__item-favorite,
+html[data-theme="dark"] .cart__item-remove {
+    background-color: transparent;
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__item-favorite:hover,
+html[data-theme="dark"] .cart__item-favorite[aria-pressed="true"] {
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .cart__item-favorite svg path {
+    fill: currentColor;
+    stroke: none;
+}
+
+html[data-theme="dark"] .cart__item-remove:hover:not(:disabled) {
+    background-color: transparent;
+    color: #FF6B6B;
+}
+
+html[data-theme="dark"] .cart__item-buy {
+    background-color: var(--primary);
+    box-shadow: none;
+    color: var(--white-color);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme="dark"] .cart__item-buy:hover {
+        background-color: var(--primary-hover);
+        color: var(--white-color);
+    }
+}
+
+html[data-theme="dark"] .cart__item-buy:active {
+    background-color: var(--primary-hover);
+    color: var(--white-color);
+}
+
+html[data-theme="dark"] .cart__item-price {
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .cart__item-old-price {
+    color: var(--text-muted);
+}
+
+html[data-theme="dark"] .cart__item-request {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .cart__quantity {
+    background-color: transparent;
+}
+
+html[data-theme="dark"] .cart__quantity-btn {
+    background-color: transparent;
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__quantity-btn:hover:not(:disabled) {
+    background-color: transparent;
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .cart__quantity-input {
+    background-color: transparent;
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__item-unit-price {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .cart__checkout {
+    border-bottom-color: var(--border-color);
+}
+
+html[data-theme="dark"] .cart__checkout-btn {
+    background-color: var(--primary);
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] .cart__checkout-btn:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] .cart__checkout-btn:disabled {
+    background-color: var(--bg-input);
+    color: var(--text-secondary);
+    opacity: 1;
+}
+
+html[data-theme="dark"] .cart__checkout-text {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .cart__summary-content {
+    border-bottom-color: var(--border-color);
+}
+
+html[data-theme="dark"] .cart__summary-title {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__summary-count {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .cart__summary-label,
+html[data-theme="dark"] .cart__summary-value {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__summary-value--discount {
+    color: var(--discount);
+}
+
+html[data-theme="dark"] .cart__summary-row--request .cart__summary-label,
+html[data-theme="dark"] .cart__summary-row--request .cart__summary-value {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .cart__total-title {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .cart__total-price {
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .cart__summary-note {
+    color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .cart__layout button:focus-visible,
+html[data-theme="dark"] .cart__layout input:focus-visible {
+    outline-color: var(--primary);
+}
+
+html[data-theme="dark"] body:has(#cartPage) #headerActions:not(.navigation-bottom) .header__action--cart {
+    color: var(--primary);
+    opacity: 1;
+}
+
+html[data-theme="dark"] body:has(#cartPage) #headerActions:not(.navigation-bottom) .header__action--cart .header__action--icon,
+html[data-theme="dark"] body:has(#cartPage) #headerActions:not(.navigation-bottom) .header__action--cart .header__action-cart-info,
+html[data-theme="dark"] body:has(#cartPage) #headerActions:not(.navigation-bottom) .header__action--cart .header__action--text,
+html[data-theme="dark"] body:has(#cartPage) #headerActions:not(.navigation-bottom) .header__action--cart .header__action--empty {
+    color: var(--primary);
+    opacity: 1;
+}
+
+html[data-theme="dark"] body:has(#cartPage) #headerActions:not(.navigation-bottom) .header__action--cart svg {
+    color: var(--primary);
+    opacity: 1;
+    filter: none;
+}
+
+html[data-theme="dark"] body:has(#cartPage) #headerActions:not(.navigation-bottom) .header__action--cart :is(svg[fill], svg [fill]):not([fill="none"], [fill^="url("]) {
+    fill: var(--primary);
+    fill-opacity: 1;
+}
+
+html[data-theme="dark"] body:has(#cartPage) #headerActions:not(.navigation-bottom) .header__action--cart :is(svg[stroke], svg [stroke]):not([stroke="none"], [stroke^="url("]) {
+    stroke: var(--primary);
+    stroke-opacity: 1;
+}
+
+html[data-theme="dark"] .cart__share[data-title]::after,
+html[data-theme="dark"] .cart__remove-selected[data-title]::after,
+html[data-theme="dark"] .cart__item-favorite[data-title]::after,
+html[data-theme="dark"] .cart__item-remove[data-title]::after {
+    background-color: var(--bg-input);
+    border-color: var(--border-light);
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .products__counter {
+    background-color: var(--primary);
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] .products__counter button,
+html[data-theme="dark"] .products__counter output {
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] .products__counter button:focus-visible {
+    outline-color: #FFFFFF;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    html[data-theme="dark"] .products__counter button:hover {
+        background-color: var(--primary-hover);
+    }
+}
+
+html[data-theme="dark"] .products__counter button:active {
+    background-color: #003F82;
 }
